@@ -53,6 +53,12 @@ Zum schnellen Ausprobieren ohne Installer: nach dem ersten Build `start.bat`.
 
 Lokale Dateien spielt Lumen komplett offline ab. Für YouTube braucht es natürlich Internet.
 
+## Projektseite (Netlify)
+
+Die Projektseite liegt in [`website/`](website/) – eine eigenständige HTML-Seite, unabhängig vom Player, auf Deutsch und Englisch (Umschalter oben rechts, Sprache des Browsers wird erkannt, `?lang=en` erzwingt Englisch).
+
+Auf Netlify: **Add new site → Import from Git → dieses Repository**. Die [`netlify.toml`](netlify.toml) stellt alles ein (Veröffentlichungsordner `website`, kein Build-Befehl). Alternativ den Ordner `website` per Drag & Drop auf [app.netlify.com/drop](https://app.netlify.com/drop) ziehen.
+
 ## Wenn YouTube nicht lädt
 
 Im Bereich **Downloads → yt-dlp**:
@@ -72,6 +78,8 @@ yt.js           YouTube-Engine: Suche, Kanäle, Playlists, Stream-Infos, Downloa
 app/index.html  komplette Oberfläche (HTML, CSS, JS in einer Datei, inkl. DE/EN-Übersetzung)
 build/          App-Icon
 tools/          ffmpeg.exe, ffprobe.exe, yt-dlp.exe, deno.exe (von build.bat befüllt, nicht im Git)
+website/        Projektseite für Netlify (DE/EN), unabhängig vom Player
+netlify.toml    Netlify-Einstellungen
 docs/           Screenshots
 ```
 
@@ -93,5 +101,7 @@ Lumen Player is an Electron desktop media player for Windows.
 - **YouTube inside the player**: search, channel pages (videos, shorts, live, playlists), playlists, up to 4K, chapters and subtitles.
 - **Downloader**: single videos or whole playlists as video (MP4/MKV) or audio (MP3/M4A), sorted into `Videos\Lumen Player\<channel>\` and `Music\Lumen Player\<channel>\`.
 - **Interface** in German or English (switch top right).
+
+**Website:** `website/` is a standalone bilingual landing page; `netlify.toml` makes Netlify publish it as-is.
 
 **Build:** install Node.js LTS and run `build.bat`. It fetches Electron, FFmpeg, yt-dlp and Deno and produces an installer and a portable EXE in `dist/`. Tagged pushes (`v*`) build both on GitHub Actions and attach them to a release.
