@@ -1,0 +1,130 @@
+LUMEN PLAYER 1.3 - Mediaplayer + YouTube + Downloader
+=====================================================
+
+SO BAUST DU DAS PROGRAMM (Windows, einmalig ca. 5-10 Minuten)
+-------------------------------------------------------------
+1. Node.js installieren (LTS-Version): https://nodejs.org
+2. Diesen Ordner entpacken, am besten an einen einfachen Ort wie C:\LumenPlayer
+3. build.bat doppelklicken. Sie laedt automatisch in den Ordner "tools":
+     ffmpeg.exe + ffprobe.exe   spielt und wandelt jedes Format
+     yt-dlp.exe                 YouTube-Suche, Wiedergabe, Downloads
+     deno.exe                   wird von yt-dlp fuer YouTube benoetigt
+4. Danach oeffnet sich der Ordner "dist" mit:
+     Lumen-Player-Setup-1.3.0.exe     Installer: Startmenue, Desktop-Verknuepfung,
+                                      "Oeffnen mit" fuer alle Video- und Audiodateien
+     Lumen-Player-Portable-1.3.0.exe  Einzelne EXE ohne Installation
+
+Lokale Dateien spielt Lumen komplett offline ab. YouTube braucht Internet.
+Klappt ein Download in build.bat nicht, zeigt sie dir, welche Datei du von Hand
+in den Ordner "tools" legen musst.
+
+Nur ausprobieren ohne Installer: nach build.bat einfach start.bat starten.
+
+SPRACHE / LANGUAGE
+------------------
+Oben rechts in der Kopfzeile: DE / EN. Die ganze Oberflaeche wechselt sofort
+(auch Meldungen, Menues, Download-Manager und Datei-Dialoge), die Wahl bleibt
+gespeichert. Video-, Kanal- und Untertiteltexte bleiben natuerlich, wie sie sind.
+Top right in the header: DE / EN switches the whole interface instantly.
+
+YOUTUBE
+-------
+Oben in der Kopfzeile zwischen "Player", "YouTube" und "Downloads" wechseln.
+- Suchen oder Link einfuegen: Video, Playlist oder Kanal (z. B. youtube.com/@name)
+- Klick auf ein Video spielt es im Lumen-Player - in HD (einstellbar bis 4K),
+  mit Equalizer, Nachtmodus, Bildreglern, Kapiteln auf der Zeitleiste,
+  YouTube-Untertiteln (Bild-Reiter) und Fortsetzen-Funktion.
+- Bild und Ton werden direkt von YouTube gelesen und ohne Neukodierung
+  zusammengesetzt - kaum CPU-Last.
+- "+" legt Videos in die Warteschlange, gemischt mit deinen lokalen Dateien.
+- Waehrend du suchst oder Downloads anschaust, laeuft die Wiedergabe weiter
+  (Mini-Player unten).
+- Taste "/" springt direkt in die YouTube-Suche.
+
+KANAELE UND PLAYLISTS
+---------------------
+- Kanalnamen sind ueberall anklickbar (Suchtreffer, Videokarten, Info-Reiter).
+- Kanalseite wie auf YouTube: Banner, Profilbild, Abonnenten, Beschreibung und
+  die Reiter Videos, Shorts, Live und Playlists. "Mehr laden" holt weitere.
+- Playlists oeffnen sich als eigene Seite: Alle abspielen, Zufaellig,
+  Zur Warteschlange, Playlist als Video oder Audio laden.
+- Klick auf ein Video in einer Playlist: die ganze Playlist kommt in die
+  Warteschlange, ab diesem Video.
+- Laeuft ein Video aus einer Playlist, heisst der Knopf oben "Playlist oder
+  Video laden": ganze Playlist (Video oder Audio, eigener nummerierter Ordner)
+  oder nur dieses eine Video.
+- Zurueck: Pfeil links neben der Suche, Maustaste "Zurueck" oder Alt+Links.
+- Zuletzt besuchte Kanaele erscheinen auf der YouTube-Startseite.
+
+DOWNLOADS
+---------
+- Bei jedem Video: "Video" oder "Audio". Im Player: Knopf "Herunterladen".
+- Ganze Playlists und Kanaele: "Alle als Video" / "Alle als Audio".
+- Ordner (Standard, im Downloads-Bereich aenderbar):
+     Videos  ->  "Videos\Lumen Player\<Kanal>\"
+     Audio   ->  "Musik\Lumen Player\<Kanal>\"
+     Playlists bekommen zusaetzlich einen eigenen Unterordner, nummeriert.
+- Formate: Video MP4 (laeuft ueberall) oder MKV (beste Qualitaet, VP9/AV1),
+  Qualitaet bis 4K; Audio MP3 320 kbit/s, M4A oder Originalformat.
+  Cover, Titel, Kanal und Kapitel werden automatisch eingebettet,
+  auf Wunsch auch Untertitel.
+- Fortschritt, Geschwindigkeit und Restzeit live; abbrechen, erneut versuchen,
+  fertige Dateien direkt abspielen oder im Explorer zeigen.
+- Bitte nur herunterladen, was du darfst: eigene Videos, frei lizenzierte
+  Inhalte oder mit Erlaubnis der Urheber.
+
+WENN YOUTUBE NICHT LAEDT
+------------------------
+1. Downloads > yt-dlp > "Verbindung testen". Der Test prueft Schritt fuer
+   Schritt yt-dlp, Deno, FFmpeg, Suche, Video-Infos und Stream und zeigt,
+   wo es hakt.
+2. "Jetzt aktualisieren" - YouTube aendert sich oft, ein yt-dlp-Update hilft
+   meistens. (Lumen macht das sonst alle paar Tage automatisch.)
+3. "Protokoll öffnen" zeigt die genauen Fehlermeldungen (Datei lumen.log in
+   %APPDATA%\Lumen Player). Die kannst du zur Fehlersuche weitergeben.
+Technik: Lumen holt die YouTube-Daten wie yt-dlp in Stuecken von hoechstens
+10 MB; YouTube blockt groessere Anfragen. Klappt HD trotzdem nicht, versucht
+Lumen automatisch eine einfachere Version.
+
+LOKALE WIEDERGABE (wie bisher)
+------------------------------
+- Alles, was Windows selbst kann, laeuft ueber die Grafikkarte; alles andere
+  (AVI, DivX, WMV, MPEG-2, VOB, FLV, AC-3, DTS, TrueHD, WMA, APE ...) wandelt das
+  eingebaute FFmpeg live um.
+- Mehrere Tonspuren, eingebettete Untertitel (auch Blu-ray/DVD), 10-Band-EQ,
+  A-B-Schleife, Tempo, Standbilder, Bild-im-Bild, Vollbild, Medientasten.
+
+TASTENKUERZEL
+-------------
+Leertaste/K  Play/Pause            F / Doppelklick  Vollbild
+<- ->        5 s (Shift: 1 s)      J L              10 s
+Hoch Runter  Lautstaerke           M                Stumm
+P N          vorheriger/naechster  , .              Einzelbild
+[ ]  =       Tempo / normal        B                A-B-Schleife
+C            Untertitel an/aus     V                naechste Untertitelspur
+A            naechste Tonspur      S                Standbild
+0-9          Springen 0-90 %       O                Oeffnen
+/            YouTube-Suche         ?                Hilfe
+
+PROBLEME BEIM BAUEN
+-------------------
+- "Cannot create symbolic link": build.bat per Rechtsklick "Als Administrator
+  ausfuehren" ODER Einstellungen > System > Fuer Entwickler > Entwicklermodus an.
+- Windows SmartScreen beim ersten Start: "Weitere Informationen" >
+  "Trotzdem ausfuehren" (fehlende kostenpflichtige Code-Signatur).
+- Virenscanner meldet yt-dlp.exe: bekannter Fehlalarm bei PyInstaller-Programmen;
+  die Datei kommt direkt von github.com/yt-dlp.
+
+ORDNERINHALT
+------------
+build.bat      Programm bauen, holt FFmpeg, yt-dlp und Deno
+start.bat      Testlauf ohne Installer
+main.js        Programmfenster, Dateidialoge, Einstellungen
+media.js       Medien-Engine (FFmpeg-Analyse und Echtzeit-Umwandlung, Online-Streams)
+yt.js          YouTube-Engine (Suche, Wiedergabe, Download-Warteschlange)
+preload.js     sichere Bruecke zwischen Oberflaeche und Engine
+app/index.html Oberflaeche
+build/         Programm-Icon
+tools/         ffmpeg.exe, ffprobe.exe, yt-dlp.exe, deno.exe (von build.bat befuellt)
+
+Mitgelieferte Werkzeuge: FFmpeg (GPL), yt-dlp (Unlicense), Deno (MIT).

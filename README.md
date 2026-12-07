@@ -1,0 +1,97 @@
+# Lumen Player
+
+Ein Desktop-Mediaplayer für Windows, der praktisch jedes Video- und Audioformat abspielt, YouTube direkt im Player zeigt und Videos, Musik und ganze Playlists herunterlädt. Gebaut mit Electron, FFmpeg und yt-dlp. Die Oberfläche gibt es auf Deutsch und Englisch.
+
+*A Windows desktop media player that plays practically any video or audio format, streams YouTube inside the player and downloads videos, music and whole playlists. German and English interface – see [English summary](#english-summary).*
+
+![Lumen Player mit Info-Reiter und Download-Menü](docs/screenshots/player-info.png)
+
+## Funktionen
+
+**Lokale Wiedergabe**
+- Spielt praktisch jedes Format: Was Windows selbst kann (H.264, HEVC, AV1, VP9, MP3, FLAC …), läuft über die Grafikkarte. Alles andere (AVI, DivX/Xvid, WMV, MPEG-2, VOB, FLV, ProRes, AC-3, DTS, TrueHD, WMA, APE …) wandelt das eingebaute FFmpeg live um, ohne Zwischendateien und mit Spulen.
+- Mehrere Tonspuren, eingebettete Untertitel (SRT, ASS, Blu-ray-PGS, DVD-VobSub) und externe SRT/VTT/ASS-Dateien
+- 10-Band-Equalizer mit Voreinstellungen, Vorverstärker, Balance, Nachtmodus, Lautstärke bis 200 %
+- Bildregler, Zoom, Drehen, Spiegeln, A-B-Schleife, Einzelbild, Tempo 0,25×–4×, Standbilder, Bild-im-Bild
+- Playlist mit Suche, Sortieren per Ziehen, Zufall, Wiederholen und „Weiterschauen, wo du aufgehört hast“
+- Bei Musik: Visualisierung mit Cover
+
+**YouTube**
+- Suchen oder Links zu Videos, Playlists und Kanälen einfügen
+- Kanalseiten wie auf YouTube: Banner, Abonnenten, Reiter Videos / Shorts / Live / Playlists
+- Wiedergabe im Lumen-Player bis 4K, mit Equalizer, Kapiteln, YouTube-Untertiteln und Qualitätswahl
+- Mini-Player, während du weitersuchst
+
+**Downloads**
+- Einzelne Videos oder ganze Playlists als Video (MP4/MKV bis 4K) oder Audio (MP3 320 kbit/s, M4A, Original)
+- Beim Abspielen aus einer Playlist: „Ganze Playlist“ oder „Nur dieses Video“
+- Ordner automatisch: `Videos\Lumen Player\<Kanal>\` und `Musik\Lumen Player\<Kanal>\`, Playlists nummeriert in eigenem Ordner
+- Cover, Titel, Kanal und Kapitel werden eingebettet; Fortschritt, Abbrechen, Wiederholen
+
+| YouTube-Kanal | Playlist herunterladen | Downloads |
+|---|---|---|
+| ![Kanalseite](docs/screenshots/youtube-kanal.png) | ![Playlist-Menü](docs/screenshots/playlist-download.png) | ![Download-Manager](docs/screenshots/downloads.png) |
+
+*Screenshots mit Testdaten.*
+
+## Herunterladen
+
+Fertige Windows-Versionen (Installer und portable EXE) erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.3.0` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
+
+## Selbst bauen (Windows)
+
+1. [Node.js](https://nodejs.org) (LTS) installieren
+2. Repository herunterladen, am besten in einen einfachen Pfad wie `C:\LumenPlayer`
+3. `build.bat` doppelklicken
+
+`build.bat` lädt einmalig Electron sowie FFmpeg, yt-dlp und Deno in den Ordner `tools/` und baut danach:
+
+- `dist/Lumen-Player-Setup-<version>.exe`: Installer mit Startmenü, Desktop-Verknüpfung und Dateizuordnung
+- `dist/Lumen-Player-Portable-<version>.exe`: läuft ohne Installation
+
+Zum schnellen Ausprobieren ohne Installer: nach dem ersten Build `start.bat`.
+
+Lokale Dateien spielt Lumen komplett offline ab. Für YouTube braucht es natürlich Internet.
+
+## Wenn YouTube nicht lädt
+
+Im Bereich **Downloads → yt-dlp**:
+1. **Verbindung testen**: prüft Schritt für Schritt yt-dlp, Deno, FFmpeg, Suche, Video-Infos und Stream
+2. **Jetzt aktualisieren**: YouTube ändert sich oft; ein yt-dlp-Update hilft meistens. Lumen aktualisiert sonst alle paar Tage automatisch.
+3. **Protokoll öffnen**: `%APPDATA%\Lumen Player\lumen.log` mit den genauen Fehlermeldungen
+
+## Aufbau
+
+```
+main.js         Programmfenster, Dateidialoge, Einstellungen, IPC
+preload.js      sichere Brücke zwischen Oberfläche und Node
+media.js        Medien-Engine: ffprobe-Analyse, Direkt-Wiedergabe mit Range-Requests,
+                FFmpeg-Echtzeit-Umwandlung, Vorschaubilder, Cover, Untertitel,
+                Online-Streams (Bild + Ton ohne Neukodierung zusammengesetzt)
+yt.js           YouTube-Engine: Suche, Kanäle, Playlists, Stream-Infos, Download-Warteschlange
+app/index.html  komplette Oberfläche (HTML, CSS, JS in einer Datei, inkl. DE/EN-Übersetzung)
+build/          App-Icon
+tools/          ffmpeg.exe, ffprobe.exe, yt-dlp.exe, deno.exe (von build.bat befüllt, nicht im Git)
+docs/           Screenshots
+```
+
+**Wie die Wiedergabe funktioniert:** Ein kleiner HTTP-Server auf `127.0.0.1` liefert dem Chromium-Videoelement entweder die Originaldatei (mit Range-Requests) oder einen fragmentierten MP4-Stream, den FFmpeg live erzeugt. Beim Spulen im Umwandlungsmodus startet FFmpeg an der neuen Stelle neu. YouTube-Streams holt ein Zwischenserver wie yt-dlp in Stücken von höchstens 10 MB, weil YouTube grössere Anfragen blockt.
+
+## Rechtliches
+
+Lade nur herunter, was du darfst: eigene Videos, frei lizenzierte Inhalte oder solche mit Erlaubnis der Urheber. Beachte die Nutzungsbedingungen von YouTube.
+
+Lumen Player steht unter der [MIT-Lizenz](LICENSE). Mitgelieferte Werkzeuge haben eigene Lizenzen: [FFmpeg](https://ffmpeg.org/legal.html) (GPL), [yt-dlp](https://github.com/yt-dlp/yt-dlp) (Unlicense), [Deno](https://github.com/denoland/deno) (MIT).
+
+---
+
+## English summary
+
+Lumen Player is an Electron desktop media player for Windows.
+
+- **Any format**: hardware decoding where Windows supports it; everything else (AVI, WMV, AC-3, DTS, …) is converted on the fly by the bundled FFmpeg, with seeking, multiple audio tracks and embedded subtitles.
+- **YouTube inside the player**: search, channel pages (videos, shorts, live, playlists), playlists, up to 4K, chapters and subtitles.
+- **Downloader**: single videos or whole playlists as video (MP4/MKV) or audio (MP3/M4A), sorted into `Videos\Lumen Player\<channel>\` and `Music\Lumen Player\<channel>\`.
+- **Interface** in German or English (switch top right).
+
+**Build:** install Node.js LTS and run `build.bat`. It fetches Electron, FFmpeg, yt-dlp and Deno and produces an installer and a portable EXE in `dist/`. Tagged pushes (`v*`) build both on GitHub Actions and attach them to a release.
