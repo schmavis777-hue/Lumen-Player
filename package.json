@@ -1,0 +1,142 @@
+{
+  "name": "lumen-player",
+  "productName": "Lumen Player",
+  "version": "1.3.0",
+  "description": "Mediaplayer mit eingebautem FFmpeg, YouTube-Wiedergabe und Downloader",
+  "main": "main.js",
+  "author": "schmavis777-hue",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.0.12",
+    "ffmpeg-static": "^5.2.0"
+  },
+  "build": {
+    "appId": "app.lumen.player",
+    "productName": "Lumen Player",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "media.js",
+      "yt.js",
+      "app/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "asar": true,
+    "fileAssociations": [
+      {
+        "ext": [
+          "mp4",
+          "m4v",
+          "mov",
+          "mkv",
+          "webm",
+          "avi",
+          "divx",
+          "wmv",
+          "flv",
+          "mpg",
+          "mpeg",
+          "ts",
+          "m2ts",
+          "mts",
+          "vob",
+          "3gp",
+          "ogv"
+        ],
+        "name": "Lumen Player Video",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "mp3",
+          "m4a",
+          "aac",
+          "flac",
+          "wav",
+          "ogg",
+          "opus",
+          "wma",
+          "ape",
+          "mka",
+          "aiff",
+          "ac3",
+          "dts",
+          "wv"
+        ],
+        "name": "Lumen Player Audio",
+        "role": "Viewer"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lumen Player",
+      "artifactName": "Lumen-Player-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Lumen-Player-Portable-${version}.exe"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.video"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "AudioVideo"
+    },
+    "extraResources": [
+      {
+        "from": "tools",
+        "to": "tools",
+        "filter": [
+          "*.exe",
+          "ffmpeg",
+          "ffprobe",
+          "yt-dlp",
+          "deno"
+        ]
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/schmavis777-hue/Lumen-Player.git"
+  },
+  "homepage": "https://github.com/schmavis777-hue/Lumen-Player"
+}

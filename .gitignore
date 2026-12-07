@@ -1,0 +1,15 @@
+# Abhängigkeiten und Build-Ergebnisse
+node_modules/
+dist/
+
+# Werkzeuge werden von build.bat geladen (zu gross fürs Repo)
+tools/*
+!tools/README.md
+
+# ältere Projektversion
+ffmpeg/
+
+# System
+.DS_Store
+Thumbs.db
+*.log
