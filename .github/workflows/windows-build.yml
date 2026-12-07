@@ -1,0 +1,43 @@
+name: Windows-Build
+
+# Baut Installer und portable EXE auf einem Windows-Runner.
+# - Manuell starten: Actions > Windows-Build > Run workflow (Ergebnis als Artefakt)
+# - Tag pushen (z. B. v1.3.0): zusätzlich als GitHub-Release veröffentlicht
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bauen mit build.bat (lädt FFmpeg, yt-dlp, Deno)
+        shell: cmd
+        run: call build.bat
+
+      - name: EXE-Dateien als Artefakt ablegen
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lumen-Player-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Release veröffentlichen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
+          generate_release_notes: true
