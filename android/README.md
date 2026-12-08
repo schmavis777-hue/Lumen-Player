@@ -27,10 +27,11 @@ Dann den Ordner `android/` in Android Studio öffnen und **Build › Build APK(s
 
 | Bereich | Handy |
 |---|---|
-| Formate | Alles, was VLC kann (libVLC): MKV, AVI, WMV, HEVC, AV1, AC-3, DTS, FLAC … |
-| Tonspuren, Untertitel | Umschalten ohne Neuladen; eingebettete Untertitel, SRT/VTT/ASS-Dateien |
-| Equalizer, Lautstärke bis 200 % | ja (über VLC) |
-| Bildformat Einpassen/Füllen/Strecken | ja |
+| Wiedergabe | Lumens eigene Engine wie am PC: was Android selbst kann (MP4, MKV, WebM, H.264, HEVC, VP9, AV1, AAC, MP3, FLAC, Opus …) läuft direkt, alles andere (AVI, WMV, MPEG-2, AC-3, DTS, WMA …) wandelt das eingebaute FFmpeg in Echtzeit um |
+| Tonspuren, Untertitel | wie am PC: mehrere Tonspuren, eingebettete Untertitel (Bild-Untertitel werden eingebrannt), SRT/VTT/ASS-Dateien |
+| Equalizer, Nachtmodus, Balance, Lautstärke bis 200 %, Spektrum | ja, wie am PC |
+| Helligkeit, Kontrast, Sättigung, Farbton, Zoom, Drehen, Spiegeln, Bildformat | ja, wie am PC |
+| Einzelbild-Schritt, A-B-Schleife, Tempo | ja |
 | YouTube: Suche, Kanäle, Playlists, Wiedergabe | ja, gleiche Logik wie am PC |
 | Downloads | landen in **Movies/Lumen Player/‹Kanal›** und **Music/Lumen Player/‹Kanal›** – direkt in der Galerie und Musik-App sichtbar |
 | Standbild | ja, in **Pictures/Lumen Player** |
@@ -38,16 +39,17 @@ Dann den Ordner `android/` in Android Studio öffnen und **Build › Build APK(s
 | „Teilen“ aus der YouTube-App | ja: Teilen → Lumen öffnet das Video |
 | „Öffnen mit“ aus Dateien-App | ja |
 
-Nicht am Handy: DVD-Laufwerke, Helligkeit/Kontrast/Drehen, Balance, Einzelbild-Schritt. Der Nachtmodus wirkt ab der nächsten Datei.
+Nicht am Handy: DVD-Laufwerke. Neu kodiert wird am Handy höchstens in 720p, damit es flüssig bleibt; Dateien, die Android selbst kann (die allermeisten), laufen in voller Auflösung.
 
 ## Aufbau
 
 ```
 android/
   app/src/main/java/app/lumen/player/
-    MainActivity.kt   WebView-Oberfläche, libVLC-Wiedergabe, Brücke, Dateien, Mediathek, PiP
-    RangeProxy.kt     lokaler Zwischenserver: holt YouTube-Daten in 10-MB-Stücken
-  bridge.js           window.lumen für Android, virtuelles Video-Element, Node-Ersatz für yt.js
+    MainActivity.kt   WebView-Oberfläche, Brücke, Dateien, Mediathek, Vollbild, PiP
+    MediaEngine.kt    Medien-Engine wie media.js am PC: lokaler Server, Analyse, FFmpeg-Umwandlung,
+                      YouTube-Zwischenserver (10-MB-Stücke) und -Zusammensetzung
+  bridge.js           window.lumen für Android, Node-Ersatz für yt.js
   prepare-assets.js   baut assets/app/index.html aus app/index.html + yt.js + bridge.js
 ```
 

@@ -6,21 +6,17 @@ import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
 import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.util.Base64
 import android.util.Log
 import android.util.Rational
-import android.view.TextureView
-import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -42,11 +38,6 @@ import com.yausername.youtubedl_android.YoutubeDL
 import com.yausername.youtubedl_android.YoutubeDLRequest
 import org.json.JSONArray
 import org.json.JSONObject
-import org.videolan.libvlc.LibVLC
-import org.videolan.libvlc.Media
-import org.videolan.libvlc.MediaPlayer
-import org.videolan.libvlc.interfaces.IMedia
-import org.videolan.libvlc.util.VLCVideoLayout
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
@@ -61,8 +52,9 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Lumen Player für Android.
- * Oberfläche: dieselbe HTML-Oberfläche wie am PC (WebView, durchsichtig).
- * Wiedergabe: libVLC zeichnet das Video in eine Fläche unter der WebView.
+ * Oberfläche und Wiedergabe: dieselbe HTML-Oberfläche wie am PC (WebView mit <video>,
+ * Lumens Equalizer, Bildreglern und Untertiteln).
+ * Medien-Engine: MediaEngine.kt – wie media.js am PC; FFmpeg wandelt um, was Android nicht kann.
  * YouTube und Downloads: yt-dlp über youtubedl-android; die Logik (yt.js) läuft in der WebView.
  */
 class MainActivity : ComponentActivity() {
@@ -75,30 +67,22 @@ class MainActivity : ComponentActivity() {
 
     private lateinit var root: FrameLayout
     private lateinit var web: WebView
-    private lateinit var videoLayout: VLCVideoLayout
-    private lateinit var libVLC: LibVLC
-    private lateinit var player: MediaPlayer
 
     private val main = Handler(Looper.getMainLooper())
     private val io = Executors.newCachedThreadPool()
     private val ytInit = CountDownLatch(1)
     @Volatile private var ytOk = false
-    private val proxy = RangeProxy()
-    private val remotes = HashMap<String, JSONObject>()
+    private lateinit var engine: MediaEngine
     private val DEFER = Any()
 
-    private var pfd: ParcelFileDescriptor? = null
     private var jsReady = false
     private val pendingOpen = JSONArray()
     private var pendingShare: String? = null
     private var pickId = 0
-    private var night = false
-    private var metaSent = false
     private var videoW = 0
     private var videoH = 0
-    private var lastTime = 0L
+    private var playingVideo = false
     private var fullscreen = false
-    private var videoVisible = false
 
     private val pickFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         val id = pickId
@@ -121,13 +105,8 @@ class MainActivity : ComponentActivity() {
         root = FrameLayout(this)
         root.setBackgroundColor(Color.parseColor("#09090b"))
 
-        videoLayout = VLCVideoLayout(this)
-        videoLayout.setBackgroundColor(Color.BLACK)
-        videoLayout.visibility = View.INVISIBLE
-        root.addView(videoLayout, FrameLayout.LayoutParams(1, 1))
-
         web = WebView(this)
-        web.setBackgroundColor(Color.TRANSPARENT)
+        web.setBackgroundColor(Color.parseColor("#09090b"))
         root.addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
 
@@ -147,23 +126,24 @@ class MainActivity : ComponentActivity() {
         web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(Bridge(), "LumenAndroid")
 
-        libVLC = LibVLC(this, arrayListOf("--audio-time-stretch", "--http-reconnect", "--no-stats"))
-        player = MediaPlayer(libVLC)
-        player.attachViews(videoLayout, null, true, true)
-        player.setEventListener { ev -> onPlayerEvent(ev) }
-
-        proxy.start()
+        engine = MediaEngine(applicationContext) { log(it) }
+        engine.start()
         io.execute {
             try {
                 YoutubeDL.getInstance().init(applicationContext)
-                FFmpeg.getInstance().init(applicationContext)
                 ytOk = true
             } catch (e: Throwable) {
                 Log.e(TAG, "yt-dlp konnte nicht starten", e)
                 log("[start] yt-dlp Fehler: " + e.message)
-            } finally {
-                ytInit.countDown()
             }
+            try {
+                FFmpeg.getInstance().init(applicationContext)
+                engine.initFfmpeg()
+            } catch (e: Throwable) {
+                Log.e(TAG, "FFmpeg konnte nicht starten", e)
+                log("[start] FFmpeg Fehler: " + e.message)
+            }
+            ytInit.countDown()
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -185,9 +165,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        try { player.stop(); player.detachViews(); player.release(); libVLC.release() } catch (e: Throwable) { }
-        try { pfd?.close() } catch (e: Throwable) { }
-        proxy.stop()
+        engine.stop()
         web.destroy()
         super.onDestroy()
     }
@@ -195,7 +173,7 @@ class MainActivity : ComponentActivity() {
     // Beim Verlassen der App läuft ein Video im Bild-im-Bild-Fenster weiter
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (player.isPlaying && videoW > 0) enterPip()
+        if (playingVideo && videoW > 0) enterPip()
     }
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
@@ -242,7 +220,7 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun registerRemote(json: String): String = doRegisterRemote(JSONObject(json))
+        fun registerRemote(json: String): String = engine.registerRemote(JSONObject(json))
 
         @JavascriptInterface
         fun cacheDir(): String = this@MainActivity.cacheDir.absolutePath
@@ -270,14 +248,16 @@ class MainActivity : ComponentActivity() {
         }
         "engine" -> {
             ytInit.await(90, TimeUnit.SECONDS)
-            JSONObject().put("ffmpeg", true).put("ytdlp", ytOk).put("deno", false).put("android", true).put("version", versionName())
+            JSONObject().put("ffmpeg", engine.ffOk).put("ytdlp", ytOk).put("deno", false).put("android", true).put("version", versionName())
         }
         "pickFiles" -> { pickId = id; main.post { pickFiles.launch(arrayOf("*/*")) }; DEFER }
         "pickFolder" -> { pickId = id; main.post { pickFolder.launch(null) }; DEFER }
         "pickSub" -> { pickId = id; main.post { pickSub.launch(arrayOf("*/*")) }; DEFER }
         "expand" -> expand(a.optJSONArray(0) ?: JSONArray())
-        "prepare" -> prepare(a.optString(0))
-        "snapshot" -> { snapshot(id, a.optString(0, "Lumen.png")); DEFER }
+        "prepare" -> { ytInit.await(90, TimeUnit.SECONDS); engine.prepare(a.optString(0)) }
+        "extractSub" -> { ytInit.await(90, TimeUnit.SECONDS); engine.extractSub(a.optString(0), a.optInt(1)) }
+        "readSub" -> readSubPath(a.optString(0))
+        "saveSnap" -> saveSnap(a.optString(0, "Lumen.png"), a.optString(1))
         "toast" -> { val m = a.optString(0); main.post { Toast.makeText(this, m, Toast.LENGTH_LONG).show() }; true }
         "openExternal" -> { openExternal(a.optString(0)); true }
         "settingsGet" -> settingsGet()
@@ -287,7 +267,7 @@ class MainActivity : ComponentActivity() {
         "ytUpdate" -> ytUpdate()
         "httpText" -> httpText(a.optString(0))
         "publish" -> publish(a.optJSONArray(0) ?: JSONArray(), a.optString(1), a.optString(2))
-        "testRemote" -> testRemote(a.optString(0))
+        "testRemote" -> engine.testRemote(a.optString(0))
         "readLog" -> readLog()
         else -> null
     }
@@ -307,147 +287,20 @@ class MainActivity : ComponentActivity() {
         main.post { web.evaluateJavascript("window.__lumenEvt&&window.__lumenEvt(${JSONObject.quote(name)}, ${JSONObject.quote(json)})", null) }
     }
 
-    /* ------------------------------------------------------------------ Wiedergabe (libVLC) */
+    /* ------------------------------------------------------------------ Fenster (Vollbild, Bild im Bild, Farben) */
 
     private fun playerCmd(cmd: String, o: JSONObject) {
+        if (o.has("w")) { videoW = o.optInt("w"); videoH = o.optInt("h") }
         when (cmd) {
-            "load" -> load(o.optString("url"))
-            "play" -> player.play()
-            "pause" -> player.pause()
-            "stop" -> { player.stop(); closeFd(); metaSent = false; videoW = 0; videoH = 0; updateVideoVisibility() }
-            "seek" -> player.setTime((o.optDouble("t", 0.0) * 1000).toLong())
-            "rate" -> player.setRate(o.optDouble("r", 1.0).toFloat())
-            "track" -> {
-                val tid = o.optInt("id", -1)
-                if (o.optString("kind") == "audio") player.setAudioTrack(tid) else player.setSpuTrack(tid)
-            }
-            "fx" -> applyFx(o)
-            "fit" -> player.setVideoScale(when (o.optString("fit")) {
-                "cover" -> MediaPlayer.ScaleType.SURFACE_FIT_SCREEN
-                "fill" -> MediaPlayer.ScaleType.SURFACE_FILL
-                else -> MediaPlayer.ScaleType.SURFACE_BEST_FIT
-            })
-            "rect" -> placeVideo(o)
             "fullscreen" -> setFullscreen(o.optBoolean("on"))
             "pip" -> enterPip()
             "theme" -> setTheme(o.optString("color", "#09090b"))
-            "keepOn" -> if (o.optBoolean("on")) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        }
-    }
-
-    private fun closeFd() {
-        try { pfd?.close() } catch (e: Throwable) { }
-        pfd = null
-    }
-
-    private fun load(url: String) {
-        player.stop()
-        closeFd()
-        metaSent = false; videoW = 0; videoH = 0
-        val media: Media = when {
-            url.startsWith("native:") -> {
-                val uri = Uri.parse(url.removePrefix("native:"))
-                if (uri.scheme == "content") {
-                    val fd = contentResolver.openFileDescriptor(uri, "r") ?: run { evt("pl", JSONObject().put("type", "error")); return }
-                    pfd = fd
-                    Media(libVLC, fd.fileDescriptor)
-                } else Media(libVLC, uri)
-            }
-            url.startsWith("lumen-remote:") -> {
-                val r = synchronized(remotes) { remotes[url.removePrefix("lumen-remote:").substringBefore("?")] }
-                    ?: run { evt("pl", JSONObject().put("type", "error")); return }
-                val inputs = r.getJSONArray("inputs")
-                val first = inputs.getJSONObject(0)
-                val m = Media(libVLC, Uri.parse(first.getString("url")))
-                if (inputs.length() > 1) m.addOption(":input-slave=" + inputs.getJSONObject(1).getString("url"))
-                first.optString("ua").takeIf { it.isNotEmpty() }?.let { m.addOption(":http-user-agent=$it") }
-                first.optString("ref").takeIf { it.isNotEmpty() }?.let { m.addOption(":http-referrer=$it") }
-                m
-            }
-            else -> Media(libVLC, Uri.parse(url))
-        }
-        media.setHWDecoderEnabled(true, false)
-        media.addOption(":network-caching=1500")
-        if (night) media.addOption(":audio-filter=compressor")
-        player.setMedia(media)
-        media.release()
-    }
-
-    private fun onPlayerEvent(ev: MediaPlayer.Event) {
-        when (ev.type) {
-            MediaPlayer.Event.Opening -> evt("pl", JSONObject().put("type", "opening"))
-            MediaPlayer.Event.Playing -> {
-                evt("pl", JSONObject().put("type", "playing"))
-                if (!metaSent) main.postDelayed({ sendMeta() }, 450)
-            }
-            MediaPlayer.Event.Paused -> evt("pl", JSONObject().put("type", "paused"))
-            MediaPlayer.Event.EndReached -> evt("pl", JSONObject().put("type", "ended"))
-            MediaPlayer.Event.EncounteredError -> evt("pl", JSONObject().put("type", "error"))
-            MediaPlayer.Event.Buffering -> evt("pl", JSONObject().put("type", "buffering").put("p", ev.buffering.toDouble()))
-            MediaPlayer.Event.Vout -> if (ev.voutCount > 0) main.postDelayed({ sendMeta() }, 150)
-            MediaPlayer.Event.TimeChanged -> {
-                val now = System.currentTimeMillis()
-                if (now - lastTime > 200) {
-                    lastTime = now
-                    evt("pl", JSONObject().put("type", "time").put("t", ev.timeChanged).put("len", player.length))
-                }
+            "keepOn" -> {
+                playingVideo = o.optBoolean("on")
+                if (o.optBoolean("on")) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
         }
-    }
-
-    private fun sendMeta() {
-        var w = 0
-        var h = 0
-        val vt = try { player.currentVideoTrack } catch (e: Throwable) { null }
-        if (vt != null && vt.width > 0) {
-            w = vt.width; h = vt.height
-            if (vt.sarNum > 0 && vt.sarDen > 0 && vt.sarNum != vt.sarDen) w = (w.toLong() * vt.sarNum / vt.sarDen).toInt()
-        }
-        if (metaSent && w == videoW && h == videoH) return
-        videoW = w; videoH = h; metaSent = true
-        evt("pl", JSONObject().put("type", "meta").put("w", w).put("h", h).put("len", player.length))
-        updateVideoVisibility()
-    }
-
-    private fun applyFx(o: JSONObject) {
-        night = o.optBoolean("night", night)
-        val vol = o.optDouble("vol", 1.0)
-        player.setVolume((vol * 100).toInt().coerceIn(0, 200))
-        val eq = o.optJSONArray("eq")
-        val pre = o.optDouble("pre", 0.0)
-        if (eq == null) return
-        var flat = pre == 0.0
-        val ours = doubleArrayOf(32.0, 64.0, 125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0, 16000.0)
-        val gains = DoubleArray(10) { eq.optDouble(it, 0.0).also { g -> if (g != 0.0) flat = false } }
-        if (flat) { player.setEqualizer(null); return }
-        val e = MediaPlayer.Equalizer.create()
-        e.setPreAmp(pre.toFloat())
-        for (b in 0 until MediaPlayer.Equalizer.getBandCount()) {
-            val f = MediaPlayer.Equalizer.getBandFrequency(b).toDouble()
-            // nächstliegendes Lumen-Band auf logarithmischer Skala
-            var best = 0
-            for (i in ours.indices) if (Math.abs(Math.log(ours[i] / f)) < Math.abs(Math.log(ours[best] / f))) best = i
-            e.setAmp(b, gains[best].toFloat())
-        }
-        player.setEqualizer(e)
-    }
-
-    private fun placeVideo(o: JSONObject) {
-        val d = resources.displayMetrics.density
-        val lp = FrameLayout.LayoutParams(
-            Math.max(1, (o.optDouble("w") * d).toInt()),
-            Math.max(1, (o.optDouble("h") * d).toInt())
-        )
-        lp.leftMargin = (o.optDouble("x") * d).toInt()
-        lp.topMargin = (o.optDouble("y") * d).toInt()
-        videoLayout.layoutParams = lp
-        videoVisible = o.optBoolean("visible")
-        updateVideoVisibility()
-    }
-
-    private fun updateVideoVisibility() {
-        videoLayout.visibility = if (videoVisible || isInPictureInPictureMode) View.VISIBLE else View.INVISIBLE
     }
 
     private fun setFullscreen(on: Boolean) {
@@ -469,7 +322,6 @@ class MainActivity : ComponentActivity() {
             val h = if (videoH > 0) videoH else 9
             val ratio = Rational(w, h).let { r -> if (r.toFloat() > 2.39f) Rational(239, 100) else if (r.toFloat() < 0.42f) Rational(42, 100) else r }
             enterPictureInPictureMode(PictureInPictureParams.Builder().setAspectRatio(ratio).build())
-            videoLayout.visibility = View.VISIBLE
         } catch (e: Throwable) { Log.w(TAG, "PiP", e) }
     }
 
@@ -477,6 +329,7 @@ class MainActivity : ComponentActivity() {
         try {
             val c = Color.parseColor(color)
             root.setBackgroundColor(c)
+            web.setBackgroundColor(c)
             @Suppress("DEPRECATION")
             window.statusBarColor = c
             @Suppress("DEPRECATION")
@@ -489,22 +342,15 @@ class MainActivity : ComponentActivity() {
         } catch (e: Throwable) { }
     }
 
-    private fun findTexture(v: View): TextureView? {
-        if (v is TextureView) return v
-        if (v is ViewGroup) for (i in 0 until v.childCount) findTexture(v.getChildAt(i))?.let { return it }
-        return null
-    }
-
-    private fun snapshot(id: Int, name: String) {
-        main.post {
-            val bmp = findTexture(videoLayout)?.bitmap
-            if (bmp == null) { reply(id, null); return@post }
-            io.execute {
-                val uri = saveToStore(null, bmp, name.replace(Regex("[\\\\/:*?\"<>|]"), "_"),
-                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, Environment.DIRECTORY_PICTURES + "/Lumen Player", "image/png")
-                reply(id, if (uri != null) Environment.DIRECTORY_PICTURES + "/Lumen Player/" + name else null)
-            }
-        }
+    /** Standbild aus der Oberfläche (PNG, Base64) in Bilder › Lumen Player ablegen. */
+    private fun saveSnap(name: String, b64: String): String? {
+        val bytes = try { Base64.decode(b64, Base64.DEFAULT) } catch (e: Throwable) { return null }
+        val clean = name.replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        val f = File(cacheDir, "snap-" + System.nanoTime() + ".png")
+        f.writeBytes(bytes)
+        val uri = saveToStore(f, clean, MediaStore.Images.Media.EXTERNAL_CONTENT_URI, Environment.DIRECTORY_PICTURES + "/Lumen Player", "image/png")
+        f.delete()
+        return if (uri != null) Environment.DIRECTORY_PICTURES + "/Lumen Player/" + clean else null
     }
 
     /* ------------------------------------------------------------------ Dateien */
@@ -566,12 +412,22 @@ class MainActivity : ComponentActivity() {
         val e = entryFor(u) ?: return null
         val name = e.optString("fname")
         val bytes = try { contentResolver.openInputStream(u)?.use { it.readBytes() } } catch (ex: Throwable) { null } ?: return null
+        return subtitleJson(name, bytes)
+    }
+
+    /** Untertitel-Datei aus der Playlist (Pfad = content://…) lesen. */
+    private fun readSubPath(p: String): JSONObject? {
+        val u = Uri.parse(p.substringBefore('#'))
+        val name = p.substringAfter('#', "").let { if (it.isNotEmpty()) Uri.decode(it) else entryFor(u)?.optString("fname") ?: "Untertitel" }
+        val bytes = try { contentResolver.openInputStream(u)?.use { it.readBytes() } } catch (ex: Throwable) { null } ?: return null
+        return subtitleJson(name, bytes)
+    }
+
+    private fun subtitleJson(name: String, bytes: ByteArray): JSONObject? {
         if (Regex("\\.(ass|ssa)$", RegexOption.IGNORE_CASE).containsMatchIn(name)) {
-            // ASS/SSA zeichnet VLC selbst – als Zusatzspur einhängen
-            val f = File(cacheDir, "sub-" + System.currentTimeMillis() + "-" + name.replace(Regex("[^\\w.-]"), "_"))
-            f.writeBytes(bytes)
-            main.post { player.addSlave(IMedia.Slave.Type.Subtitle, Uri.fromFile(f), true) }
-            return JSONObject().put("name", name).put("slave", true)
+            ytInit.await(90, TimeUnit.SECONDS)
+            val vtt = engine.assToVtt(bytes, name) ?: return null
+            return JSONObject().put("name", name).put("text", vtt)
         }
         return JSONObject().put("name", name).put("text", decodeText(bytes))
     }
@@ -586,64 +442,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Analysiert eine Datei mit libVLC: Dauer, Bild, Ton- und Untertitelspuren, Cover. */
-    private fun prepare(u: String): JSONObject {
-        val uri = Uri.parse(u)
-        val fd = try { contentResolver.openFileDescriptor(uri, "r") } catch (e: Throwable) { null }
-            ?: return JSONObject().put("ok", false).put("error", "Die Datei konnte nicht geöffnet werden.")
-        try {
-            val m = Media(libVLC, fd.fileDescriptor)
-            m.parse(IMedia.Parse.ParseLocal or IMedia.Parse.FetchLocal)
-            val audio = JSONArray()
-            val subs = JSONArray()
-            var w = 0; var h = 0; var fps = 0.0; var vcodec = ""; var acodec = ""; var hasVideo = false
-            for (i in 0 until m.trackCount) {
-                val t = m.getTrack(i) ?: continue
-                when (t.type) {
-                    IMedia.Track.Type.Video -> if (!hasVideo) {
-                        val v = t as IMedia.VideoTrack
-                        hasVideo = true
-                        w = v.width; h = v.height
-                        if (v.sarNum > 0 && v.sarDen > 0 && v.sarNum != v.sarDen) w = (w.toLong() * v.sarNum / v.sarDen).toInt()
-                        if (v.frameRateDen > 0) fps = Math.round(v.frameRateNum.toDouble() / v.frameRateDen * 100) / 100.0
-                        vcodec = t.codec ?: ""
-                    }
-                    IMedia.Track.Type.Audio -> {
-                        val a = t as IMedia.AudioTrack
-                        if (acodec.isEmpty()) acodec = t.codec ?: ""
-                        audio.put(JSONObject().put("i", audio.length()).put("vid", t.id).put("codec", (t.codec ?: "").lowercase())
-                            .put("ch", a.channels).put("lang", (t.language ?: "").lowercase()).put("title", t.description ?: ""))
-                    }
-                    IMedia.Track.Type.Text -> subs.put(JSONObject().put("i", subs.length()).put("vid", t.id).put("codec", (t.codec ?: "").lowercase())
-                        .put("lang", (t.language ?: "").lowercase()).put("title", t.description ?: "").put("text", true))
-                }
-            }
-            val fname = entryFor(uri)?.optString("fname") ?: ""
-            fun meta(k: Int): String = (m.getMeta(k) ?: "").let { if (it == fname || it == fname.substringBeforeLast('.')) "" else it }
-            var cover: String? = null
-            m.getMeta(IMedia.Meta.ArtworkURL)?.let { art ->
-                try {
-                    val f = File(Uri.parse(art).path ?: "")
-                    if (f.exists() && f.length() < 3_000_000) cover = "data:image/jpeg;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
-                } catch (e: Throwable) { }
-            }
-            val res = JSONObject()
-                .put("ok", true).put("direct", true).put("url", "native:$u")
-                .put("duration", m.duration / 1000.0).put("hasVideo", hasVideo).put("width", w).put("height", h).put("fps", fps)
-                .put("vcodec", vcodec.lowercase()).put("acodec", acodec.lowercase()).put("channels", if (audio.length() > 0) audio.getJSONObject(0).optInt("ch") else 0)
-                .put("container", fname.substringAfterLast('.', "").uppercase()).put("bitrate", 0).put("canCopy", false)
-                .put("vi", 0).put("audio", audio).put("subs", subs)
-                .put("title", meta(IMedia.Meta.Title)).put("artist", meta(IMedia.Meta.Artist)).put("album", meta(IMedia.Meta.Album))
-                .put("cover", cover ?: JSONObject.NULL).put("thumb", JSONObject.NULL)
-            m.release()
-            return res
-        } finally {
-            try { fd.close() } catch (e: Throwable) { }
-        }
-    }
-
     /** Legt eine Datei oder ein Bild in der Mediathek ab (Filme, Musik, Bilder). */
-    private fun saveToStore(src: File?, bmp: Bitmap?, name: String, collection: Uri, relPath: String, mime: String): Uri? {
+    private fun saveToStore(src: File, name: String, collection: Uri, relPath: String, mime: String): Uri? {
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
             put(MediaStore.MediaColumns.MIME_TYPE, mime)
@@ -653,8 +453,7 @@ class MainActivity : ComponentActivity() {
         val uri = contentResolver.insert(collection, values) ?: return null
         try {
             contentResolver.openOutputStream(uri)?.use { out ->
-                if (bmp != null) bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-                else src?.inputStream()?.use { it.copyTo(out, 1 shl 16) }
+                src.inputStream().use { it.copyTo(out, 1 shl 16) }
             }
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
@@ -693,7 +492,7 @@ class MainActivity : ComponentActivity() {
             val audio = kind == "audio" || mime.startsWith("audio/")
             val collection = if (audio) MediaStore.Audio.Media.EXTERNAL_CONTENT_URI else MediaStore.Video.Media.EXTERNAL_CONTENT_URI
             val dir = (if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES) + "/Lumen Player" + (if (rel.isNotEmpty()) "/$rel" else "")
-            val uri = saveToStore(f, null, f.name, collection, dir, mime)
+            val uri = saveToStore(f, f.name, collection, dir, mime)
             if (uri != null) {
                 out.put(uri.toString() + "#" + Uri.encode(f.name))
                 f.delete()
@@ -782,35 +581,6 @@ class MainActivity : ComponentActivity() {
         } catch (e: Throwable) {
             JSONObject().put("ok", false).put("message", e.message ?: "Update fehlgeschlagen")
         }
-    }
-
-    private fun doRegisterRemote(o: JSONObject): String {
-        val token = java.util.UUID.randomUUID().toString().replace("-", "")
-        val src = o.optJSONArray("inputs") ?: JSONArray()
-        val inputs = JSONArray()
-        for (i in 0 until src.length()) {
-            val inp = src.getJSONObject(i)
-            val h = inp.optJSONObject("headers") ?: JSONObject()
-            val headers = HashMap<String, String>()
-            h.keys().forEach { k -> headers[k] = h.optString(k) }
-            val url = inp.optString("url")
-            if (inp.optBoolean("direct")) {
-                inputs.put(JSONObject().put("url", proxy.register(url, headers, inp.optLong("chunk", 0))))
-            } else {
-                inputs.put(JSONObject().put("url", url).put("ua", headers["User-Agent"] ?: "").put("ref", headers["Referer"] ?: ""))
-            }
-        }
-        synchronized(remotes) {
-            remotes[token] = JSONObject().put("inputs", inputs).put("live", o.optBoolean("live"))
-            if (remotes.size > 100) remotes.keys.firstOrNull()?.let { remotes.remove(it) }
-        }
-        return token
-    }
-
-    private fun testRemote(stream: String): Boolean {
-        val r = synchronized(remotes) { remotes[stream.removePrefix("lumen-remote:").substringBefore("?")] } ?: return false
-        val first = r.getJSONArray("inputs").getJSONObject(0).getString("url")
-        return if (first.startsWith("http://127.0.0.1")) proxy.test(first) else true
     }
 
     private fun httpText(url: String): String? {

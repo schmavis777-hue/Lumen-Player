@@ -2,7 +2,7 @@ name: Android-Build
 
 # Baut die Handy-App (APK) – ohne Android Studio, komplett auf GitHub.
 # - Manuell starten: Actions > Android-Build > Run workflow (Ergebnis als Artefakt)
-# - Tag pushen (z. B. v1.5.0): APK zusätzlich im GitHub-Release
+# - Tag pushen (z. B. v1.5.1): APK zusätzlich im GitHub-Release
 on:
   workflow_dispatch:
   push:

@@ -1,9 +1,10 @@
 /* Lumen – Android-Brücke
  * Stellt in der WebView dasselbe window.lumen bereit wie preload.js am PC.
- * - Dateien, Analyse, Wiedergabe, Ablage: über LumenAndroid (Kotlin, libVLC)
+ * - Wiedergabe: genau wie am PC im <video>-Element der Oberfläche (Lumen-Engine);
+ *   die Kotlin-Medien-Engine (MediaEngine.kt) liefert Dateien direkt oder über FFmpeg
+ * - Dateien, Analyse, Ablage: über LumenAndroid (Kotlin)
  * - YouTube & Downloads: die unveränderte yt.js läuft hier im Browser, yt-dlp selbst
  *   startet nativ (youtubedl-android); fs/path/child_process werden nachgebildet
- * - das <video>-Element wird durch ein virtuelles Element ersetzt, das VLC steuert
  * Wird von prepare-assets.js vor das Hauptskript der Oberfläche eingefügt. */
 (function () {
   'use strict';
@@ -91,7 +92,7 @@
   const dlH = [], dlRmH = [];
   const yt = createYT({
     ytdlp: 'yt-dlp', deno: null, ffmpegDir: 'android',
-    media: { ready: Promise.resolve(), registerRemote: o => 'lumen-remote:' + A.registerRemote(JSON.stringify(o)) },
+    media: { ready: Promise.resolve(), registerRemote: o => A.registerRemote(JSON.stringify(o)) },
     dataDir: 'lumen', settings: ytSettings,
     notify: (c, d) => { if (c === 'dl-update') dlH.forEach(f => f(d)); if (c === 'dl-remove') dlRmH.forEach(f => f(d)); },
     log: m => A.log(String(m)),
@@ -102,67 +103,14 @@
   });
   call('settingsGet').then(s => { if (s) SETS = s; });
 
-  /* ---------- Virtuelles Video-Element (steuert libVLC) ---------- */
-  class NativeVideo extends EventTarget {
-    constructor(el) {
-      super();
-      this.el = el; this._src = ''; this.paused = true; this._t = 0; this._len = NaN;
-      this.videoWidth = 0; this.videoHeight = 0; this._vol = 1; this._muted = false; this._rate = 1;
-      this.defaultPlaybackRate = 1; this.error = null; this.poster = ''; this.style = {}; this.crossOrigin = '';
-      this.preservesPitch = true; this.readyState = 0;
-      this.buffered = { length: 0, start: () => 0, end: () => 0 };
-      on('pl', d => this._ev(d || {}));
-    }
-    _emit(t) { this.dispatchEvent(new Event(t)); }
-    getAttribute(n) { return n === 'src' ? (this._src || null) : null; }
-    setAttribute(n, v) { if (n === 'src') this.src = v; }
-    removeAttribute(n) {
-      if (n !== 'src') return;
-      this._src = ''; this.paused = true; this._t = 0; this._len = NaN; this.videoWidth = this.videoHeight = 0; this.readyState = 0;
-      pl('stop');
-    }
-    load() {}
-    get src() { return this._src; }
-    set src(u) {
-      this._src = u; this.error = null; this.paused = true; this._t = 0; this._len = NaN;
-      this.videoWidth = this.videoHeight = 0; this.readyState = 0;
-      pl('load', { url: u }); pl('rate', { r: this._rate });
-      this._emit('emptied'); this._emit('loadstart');
-    }
-    play() { if (this._src) pl('play'); return Promise.resolve(); }
-    pause() { pl('pause'); }
-    get currentTime() { return this._t; }
-    set currentTime(t) { this._t = Math.max(0, +t || 0); pl('seek', { t: this._t }); this._emit('seeking'); this._emit('timeupdate'); }
-    get duration() { return this._len; }
-    get volume() { return this._vol; }
-    set volume(x) { this._vol = x; this._emit('volumechange'); }      // Lautstärke kommt über audioFx
-    get muted() { return this._muted; }
-    set muted(m) { this._muted = !!m; }
-    get playbackRate() { return this._rate; }
-    set playbackRate(r) { this._rate = +r || 1; pl('rate', { r: this._rate }); this._emit('ratechange'); }
-    requestPictureInPicture() { pl('pip'); return Promise.resolve(); }
-    getVideoPlaybackQuality() { return null; }
-    _ev(d) {
-      switch (d.type) {
-        case 'opening': this._emit('waiting'); break;
-        case 'meta':
-          if (d.len > 0) this._len = d.len / 1000;
-          this.videoWidth = d.w || 0; this.videoHeight = d.h || 0; this.readyState = 4;
-          this.buffered = { length: 1, start: () => 0, end: () => this._t + 10 };
-          this._emit('loadedmetadata'); this._emit('loadeddata'); this._emit('canplay');
-          break;
-        case 'playing': this.paused = false; this._emit('play'); this._emit('playing'); break;
-        case 'paused': this.paused = true; this._emit('pause'); break;
-        case 'buffering': this._emit(d.p < 100 ? 'waiting' : 'playing'); break;
-        case 'time':
-          this._t = (d.t || 0) / 1000; if (d.len > 0) this._len = d.len / 1000;
-          this._emit('timeupdate'); this._emit('progress');
-          break;
-        case 'ended': this.paused = true; this._emit('pause'); this._emit('ended'); break;
-        case 'error': this.paused = true; this.error = { code: 4 }; this._emit('error'); break;
-      }
-    }
-  }
+  // Bildgrösse für Bild im Bild und Querformat im Vollbild
+  const dims = () => { const el = document.getElementById('v'); return { w: (el && el.videoWidth) || 0, h: (el && el.videoHeight) || 0 }; };
+  // Sobald die Bildgrösse feststeht, an Android melden (Bild im Bild, Vollbild quer)
+  document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('v');
+    if (el) ['loadedmetadata', 'resize'].forEach(e => el.addEventListener(e, () => pl('size', dims())));
+  });
+  const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 
   /* ---------- window.lumen für die Oberfläche ---------- */
   window.lumen = {
@@ -173,15 +121,14 @@
     expand: p => call('expand', p || []),
     pathFor: () => '',
     prepare: p => call('prepare', p),
-    extractSub: () => Promise.resolve(null),
-    readSub: () => Promise.resolve(null),
-    saveSnap: () => Promise.resolve(null),
-    snapshot: name => call('snapshot', name),
+    extractSub: (p, i) => call('extractSub', p, i),
+    readSub: p => call('readSub', p),
+    saveSnap: (name, buf) => call('saveSnap', name, b64(buf)),
     showItem: () => call('toast', (document.documentElement.lang === 'en' ? 'Saved in ' : 'Gespeichert in ') + 'Movies / Music › Lumen Player'),
     openPath: p => call('toast', p || ''),
     openExternal: u => call('openExternal', u),
     engine: () => call('engine'),
-    playing: onoff => pl('keepOn', { on: !!onoff }),
+    playing: onoff => pl('keepOn', Object.assign({ on: !!onoff }, dims())),
     onOpen: cb => on('open-paths', cb),
     ready: () => call('ready'),
     // YouTube (yt.js läuft hier, yt-dlp nativ)
@@ -211,13 +158,8 @@
     discList: () => Promise.resolve([]), discScan: () => Promise.resolve([]), discEject: () => Promise.resolve(false),
     onDisc: () => {}, onDiscRemoved: () => {},
     // nur Android
-    createVideo: el => new NativeVideo(el),
-    audioFx: o => pl('fx', o),
-    picFx: o => pl('fit', { fit: o.fit }),
-    track: (kind, id) => pl('track', { kind, id }),
-    rect: o => pl('rect', o),
-    fullscreen: onoff => pl('fullscreen', { on: !!onoff }),
-    pip: () => pl('pip'),
+    fullscreen: onoff => pl('fullscreen', Object.assign({ on: !!onoff }, dims())),
+    pip: () => pl('pip', dims()),
     theme: c => pl('theme', { color: c }),
     onShare: cb => on('share-url', cb),
     onPip: cb => on('pip', cb)

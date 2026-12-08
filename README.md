@@ -43,13 +43,13 @@ Ein Mediaplayer für Windows und Android, der praktisch jedes Video- und Audiofo
 
 ## Handy (Android)
 
-Lumen gibt es auch als Android-App, mit derselben Oberfläche und denselben Funktionen: Wiedergabe über libVLC (jedes Format), YouTube mit Kanälen und Playlists, Downloads direkt in **Movies/Lumen Player** und **Music/Lumen Player**, Bild-im-Bild und „Teilen“ aus der YouTube-App.
+Lumen gibt es auch als Android-App, mit derselben Oberfläche und denselben Funktionen: Wiedergabe über Lumens eigene Engine wie am PC (Equalizer, Nachtmodus, Bildregler, Untertitel; was Android nicht selbst kann, wandelt FFmpeg in Echtzeit um), YouTube mit Kanälen und Playlists, Downloads direkt in **Movies/Lumen Player** und **Music/Lumen Player**, Bild-im-Bild und „Teilen“ aus der YouTube-App.
 
 **APK ohne Android Studio:** auf GitHub **Actions → Android-Build → Run workflow**, nach etwa 10 Minuten unter **Artifacts** die Datei `Lumen-Player-Android` laden, auf dem Handy `Lumen-Player-arm64-v8a.apk` öffnen und installieren. Mehr dazu in [`android/README.md`](android/README.md).
 
 ## Herunterladen
 
-Fertige Versionen – Windows-Installer, portable EXE und Android-APK – erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.5.0` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
+Fertige Versionen – Windows-Installer, portable EXE und Android-APK – erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.5.1` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
 
 ## Selbst bauen (Windows)
 
@@ -89,7 +89,7 @@ media.js        Medien-Engine: ffprobe-Analyse, Direkt-Wiedergabe mit Range-Requ
                 Online-Streams (Bild + Ton ohne Neukodierung zusammengesetzt)
 yt.js           YouTube-Engine: Suche, Kanäle, Playlists, Stream-Infos, Download-Warteschlange
 disc.js         Disc-Engine: Laufwerke überwachen, DVD-IFO lesen, Hauptfilm, Kopierschutz erkennen
-android/        Handy-App: Kotlin-Hülle mit libVLC und yt-dlp, nutzt dieselbe Oberfläche und yt.js
+android/        Handy-App: Kotlin-Hülle mit Medien-Engine (FFmpeg) und yt-dlp, nutzt dieselbe Oberfläche und yt.js
 app/index.html  komplette Oberfläche (HTML, CSS, JS in einer Datei, inkl. DE/EN-Übersetzung)
 build/          App-Icon
 tools/          ffmpeg.exe, ffprobe.exe, yt-dlp.exe, deno.exe (von build.bat befüllt, nicht im Git)
@@ -110,7 +110,7 @@ Lumen Player steht unter der [MIT-Lizenz](LICENSE). Mitgelieferte Werkzeuge habe
 
 ## English summary
 
-Lumen Player is a media player for Windows (Electron) and Android (libVLC + the same web interface).
+Lumen Player is a media player for Windows (Electron) and Android (same web interface and playback engine, with FFmpeg on the phone).
 
 - **Any format**: hardware decoding where Windows supports it; everything else (AVI, WMV, AC-3, DTS, …) is converted on the fly by the bundled FFmpeg, with seeking, multiple audio tracks and embedded subtitles.
 - **YouTube inside the player**: search, channel pages (videos, shorts, live, playlists), playlists, up to 4K, chapters and subtitles.

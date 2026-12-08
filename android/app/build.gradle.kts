@@ -11,8 +11,8 @@ android {
         applicationId = "app.lumen.player"
         minSdk = 29          // Android 10+
         targetSdk = 34
-        versionCode = 150
-        versionName = "1.5.0"
+        versionCode = 151
+        versionName = "1.5.1"
     }
 
     // Fester Schlüssel, damit neue APKs ältere ohne Deinstallation aktualisieren.
@@ -64,7 +64,6 @@ android {
 }
 
 dependencies {
-    implementation("org.videolan.android:libvlc-all:3.7.6")
     implementation("io.github.junkfood02.youtubedl-android:library:0.17.4")
     implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.17.4")
     implementation("androidx.activity:activity-ktx:1.9.3")
