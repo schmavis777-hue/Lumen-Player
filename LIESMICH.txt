@@ -24,7 +24,12 @@ HANDY (ANDROID)
 ---------------
 Lumen gibt es auch als Android-App (Android 10+), mit derselben Oberflaeche
 und derselben Wiedergabe wie am PC (Equalizer, Bildregler, FFmpeg).
-APK ohne Android Studio:
+APK am PC bauen (am einfachsten):
+  Doppelklick auf build-apk.bat. Beim ersten Mal laedt es Java, die
+  Android-Werkzeuge und Gradle (ca. 1 GB, 10-20 Minuten). Danach liegt die
+  App im Ordner dist-android: Lumen-Player-arm64-v8a.apk aufs Handy
+  schicken, antippen, Installieren.
+Oder auf GitHub bauen lassen:
   1. Auf GitHub im Repository: Actions > Android-Build > Run workflow
   2. ca. 10 Minuten warten, Lauf oeffnen, unten bei "Artifacts" die Datei
      "Lumen-Player-Android" laden (ZIP)

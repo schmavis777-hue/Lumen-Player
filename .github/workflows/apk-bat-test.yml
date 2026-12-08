@@ -1,0 +1,26 @@
+name: build-apk.bat testen
+
+# Prüft, ob build-apk.bat auf einem frischen Windows-Rechner eine APK baut.
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: build-apk.bat ausführen
+        shell: cmd
+        env:
+          CI: 'true'
+          JAVA_HOME: ''
+          ANDROID_HOME: ''
+          ANDROID_SDK_ROOT: ''
+        run: call build-apk.bat
+      - name: Ergebnis
+        shell: cmd
+        run: dir dist-android

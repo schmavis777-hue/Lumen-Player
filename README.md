@@ -45,7 +45,9 @@ Ein Mediaplayer für Windows und Android, der praktisch jedes Video- und Audiofo
 
 Lumen gibt es auch als Android-App, mit derselben Oberfläche und denselben Funktionen: Wiedergabe über Lumens eigene Engine wie am PC (Equalizer, Nachtmodus, Bildregler, Untertitel; was Android nicht selbst kann, wandelt FFmpeg in Echtzeit um), YouTube mit Kanälen und Playlists, Downloads direkt in **Movies/Lumen Player** und **Music/Lumen Player**, Bild-im-Bild und „Teilen“ aus der YouTube-App.
 
-**APK ohne Android Studio:** auf GitHub **Actions → Android-Build → Run workflow**, nach etwa 10 Minuten unter **Artifacts** die Datei `Lumen-Player-Android` laden, auf dem Handy `Lumen-Player-arm64-v8a.apk` öffnen und installieren. Mehr dazu in [`android/README.md`](android/README.md).
+**APK am PC bauen:** Doppelklick auf `build-apk.bat` – lädt Java, Android-Werkzeuge und Gradle beim ersten Mal selbst, danach liegt `Lumen-Player-arm64-v8a.apk` im Ordner `dist-android`.
+
+**Oder auf GitHub bauen lassen:** auf GitHub **Actions → Android-Build → Run workflow**, nach etwa 10 Minuten unter **Artifacts** die Datei `Lumen-Player-Android` laden, auf dem Handy `Lumen-Player-arm64-v8a.apk` öffnen und installieren. Mehr dazu in [`android/README.md`](android/README.md).
 
 ## Herunterladen
 

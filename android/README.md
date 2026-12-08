@@ -16,6 +16,10 @@ Noch einfacher: Wird ein Versions-Tag wie `v1.5.0` gepusht, hängt GitHub die AP
 
 Neue Versionen lassen sich einfach über die alte installieren – die Einstellungen bleiben erhalten.
 
+## Am PC bauen mit build-apk.bat (Windows)
+
+Im Projektordner `build-apk.bat` doppelklicken. Beim ersten Mal lädt es Java 17, die Android-Kommandozeilen-Werkzeuge, Plattform 35 und Gradle (zusammen etwa 1 GB) nach `tools\android` – nichts wird im System installiert. Danach liegen die APKs in `dist-android`. Spätere Builds dauern nur noch wenige Minuten. Voraussetzung ist nur Node.js (wie für `build.bat`).
+
 ## Selbst bauen (optional, mit Android Studio)
 
 ```
