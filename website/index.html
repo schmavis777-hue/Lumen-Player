@@ -89,7 +89,7 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
 </style>
 <section class="hero" id="top">
   <div class="wrap">
-    <span class="eyebrow"><b>1.3</b><span data-t="eyebrow">Jetzt mit YouTube, Kanälen und Playlist-Downloads</span></span>
+    <span class="eyebrow"><b>1.4</b><span data-t="eyebrow">Neu: DVDs werden beim Einlegen erkannt und starten von selbst</span></span>
     <h1 data-t="h1" data-html>Jedes Format. Jedes Video. <em>Ein Player.</em></h1>
     <p class="lead" data-t="lead">Lumen spielt praktisch alles ab, was auf deiner Festplatte liegt, zeigt YouTube direkt im Player und lädt Videos, Musik und ganze Playlists in die richtigen Ordner. Kostenlos und Open Source.</p>
     <div class="cta">
@@ -191,7 +191,7 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
     <p class="lead" data-t="fL">Drei Werkzeuge in einem Fenster: ein Player für deine Dateien, YouTube ohne Browser und ein Downloader, der aufräumt.</p>
     <div class="feat">
       <article class="card"><div class="ic"><svg class="i"><use href="#film"/></svg></div><h3 data-t="c1h">Lokale Wiedergabe</h3><p data-t="c1p">Was Windows kann, läuft über die Grafikkarte. Alles andere wandelt das eingebaute FFmpeg live um.</p>
-        <ul><li data-t="c1a">AVI, DivX, WMV, MPEG-2, VOB, FLV, ProRes, HEVC, AV1</li><li data-t="c1b">AC-3, DTS, TrueHD, WMA, APE, FLAC – mit Spulen</li><li data-t="c1c">Mehrere Tonspuren, Blu-ray- und DVD-Untertitel</li><li data-t="c1d">10-Band-Equalizer, Nachtmodus, bis 200 % Lautstärke</li><li data-t="c1e">Weiterschauen, wo du aufgehört hast</li></ul></article>
+        <ul><li data-t="c1a">AVI, DivX, WMV, MPEG-2, VOB, FLV, ProRes, HEVC, AV1</li><li data-t="c1b">AC-3, DTS, TrueHD, WMA, APE, FLAC – mit Spulen</li><li data-t="c1c">Mehrere Tonspuren, Blu-ray- und DVD-Untertitel</li><li data-t="c1d">10-Band-Equalizer, Nachtmodus, bis 200 % Lautstärke</li><li data-t="c1f">DVD einlegen – der Hauptfilm startet automatisch</li><li data-t="c1e">Weiterschauen, wo du aufgehört hast</li></ul></article>
       <article class="card" id="youtube"><div class="ic"><svg class="i"><use href="#yt"/></svg></div><h3 data-t="c2h">YouTube im Player</h3><p data-t="c2p">Suchen, Kanäle erkunden, Playlists öffnen – und alles läuft in Lumen, nicht im Browser.</p>
         <ul><li data-t="c2a">Kanalseiten mit Videos, Shorts, Live und Playlists</li><li data-t="c2b">Bis 4K, Kapitel auf der Zeitleiste, Untertitel</li><li data-t="c2c">Equalizer und Bildregler auch für YouTube</li><li data-t="c2d">Mini-Player, während du weitersuchst</li><li data-t="c2e">Gemischte Warteschlange: YouTube und eigene Dateien</li></ul></article>
       <article class="card"><div class="ic"><svg class="i"><use href="#dl"/></svg></div><h3 data-t="c3h">Downloads, die aufräumen</h3><p data-t="c3p">Ein Klick – und die Datei liegt im richtigen Ordner, mit Cover, Titel und Kapiteln.</p>
@@ -304,6 +304,7 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
       <details><summary data-t="q1">Kostet Lumen etwas?</summary><p data-t="a1">Nein. Lumen ist kostenlos und Open Source unter der MIT-Lizenz. Der komplette Quellcode liegt auf GitHub.</p></details>
       <details><summary data-t="q2">Braucht Lumen Internet?</summary><p data-t="a2">Für deine eigenen Dateien nicht – die Wiedergabe läuft komplett offline, nichts verlässt deinen Computer. Nur YouTube und Downloads brauchen natürlich eine Verbindung.</p></details>
       <details><summary data-t="q3">Welche Formate spielt Lumen ab?</summary><p data-t="a3">Praktisch alle: MP4, MKV, AVI, WMV, MOV, FLV, WebM, MPG, TS, VOB mit H.264, HEVC, AV1, VP9, MPEG-2/4, DivX und mehr, dazu MP3, FLAC, WAV, AAC, WMA, APE, Opus, AC-3, DTS und TrueHD. Untertitel als SRT, VTT, ASS sowie eingebettete Blu-ray- und DVD-Untertitel.</p></details>
+      <details><summary data-t="q7">Spielt Lumen DVDs ab?</summary><p data-t="a7">Ja. Legst du eine DVD ein, erkennt Lumen sie sofort, findet den Hauptfilm, wählt die Tonspur in deiner Sprache und startet die Wiedergabe – entflackert und im richtigen 16:9-Format. Gekaufte Film-DVDs und Blu-rays sind aber meist kopiergeschützt (CSS/AACS). Lumen erkennt das und sagt es dir klar, umgeht den Kopierschutz jedoch nicht. Selbst gebrannte DVDs und eigene Aufnahmen laufen problemlos.</p></details>
       <details><summary data-t="q4">Warum warnt Windows beim ersten Start?</summary><p data-t="a4">Die EXE ist nicht mit einem kostenpflichtigen Code-Zertifikat signiert. Klicke auf „Weitere Informationen“ und „Trotzdem ausführen“. Wer sichergehen will, baut Lumen mit build.bat selbst aus dem Quellcode.</p></details>
       <details><summary data-t="q5">YouTube lädt nicht – was tun?</summary><p data-t="a5">In Lumen unter Downloads auf „Verbindung testen“ klicken: Der Test zeigt Schritt für Schritt, wo es hakt. Meist hilft „Jetzt aktualisieren“, weil sich YouTube oft ändert. Lumen aktualisiert yt-dlp sonst alle paar Tage automatisch.</p></details>
       <details><summary data-t="q6">Darf ich YouTube-Videos herunterladen?</summary><p data-t="a6">Lade nur herunter, was du darfst: eigene Videos, frei lizenzierte Inhalte oder solche mit Erlaubnis der Urheber. Beachte die Nutzungsbedingungen von YouTube.</p></details>
@@ -335,13 +336,13 @@ footer .repo{color:var(--ink)}
 const T={
 de:{title:'Lumen Player – Jedes Format. Jedes Video.',desc:'Kostenloser Mediaplayer für Windows: spielt praktisch jedes Format, zeigt YouTube direkt im Player und lädt Videos, Musik und Playlists herunter. Open Source.'},
 en:{title:'Lumen Player – Every format. Every video.',desc:'Free media player for Windows: plays practically any format, streams YouTube inside the player and downloads videos, music and playlists. Open source.',
-nav1:'Features',nav3:'Screenshots',eyebrow:'Now with YouTube, channels and playlist downloads',
+nav1:'Features',nav3:'Screenshots',eyebrow:'New: DVDs are detected on insert and start by themselves',
 h1:'Every format. Every video. <em>One player.</em>',
 lead:'Lumen plays practically everything on your drive, streams YouTube right inside the player and saves videos, music and whole playlists into the right folders. Free and open source.',
 ctaDl:'Download for Windows',ctaGh:'Source code on GitHub',meta1:'Windows 10 and 11',meta2:'Installer or portable EXE',meta3:'MIT license',
 fH:'Everything a player should do. And plenty others can’t.',fL:'Three tools in one window: a player for your files, YouTube without a browser and a downloader that keeps things tidy.',
 c1h:'Local playback',c1p:'Whatever Windows can decode runs on your graphics card. Everything else is converted live by the built-in FFmpeg.',
-c1a:'AVI, DivX, WMV, MPEG-2, VOB, FLV, ProRes, HEVC, AV1',c1b:'AC-3, DTS, TrueHD, WMA, APE, FLAC – with seeking',c1c:'Multiple audio tracks, Blu-ray and DVD subtitles',c1d:'10-band equalizer, night mode, volume up to 200 %',c1e:'Resume where you left off',
+c1a:'AVI, DivX, WMV, MPEG-2, VOB, FLV, ProRes, HEVC, AV1',c1b:'AC-3, DTS, TrueHD, WMA, APE, FLAC – with seeking',c1c:'Multiple audio tracks, Blu-ray and DVD subtitles',c1d:'10-band equalizer, night mode, volume up to 200 %',c1e:'Resume where you left off',c1f:'Insert a DVD – the main feature starts automatically',
 c2h:'YouTube in the player',c2p:'Search, explore channels, open playlists – and it all plays in Lumen, not in a browser.',
 c2a:'Channel pages with videos, shorts, live and playlists',c2b:'Up to 4K, chapters on the timeline, subtitles',c2c:'Equalizer and picture controls for YouTube too',c2d:'Mini player while you keep browsing',c2e:'Mixed queue: YouTube and your own files',
 c3h:'Downloads that stay organised',c3p:'One click – and the file lands in the right folder, with cover, title and chapters.',
@@ -359,7 +360,7 @@ ctaRel:'Go to releases',ctaRepo:'Open repository',qH:'Frequently asked questions
 q1:'Does Lumen cost anything?',a1:'No. Lumen is free and open source under the MIT license. The full source code is on GitHub.',
 q2:'Does Lumen need the internet?',a2:'Not for your own files – playback runs completely offline and nothing leaves your computer. Only YouTube and downloads need a connection, of course.',
 q3:'Which formats does Lumen play?',a3:'Practically all of them: MP4, MKV, AVI, WMV, MOV, FLV, WebM, MPG, TS, VOB with H.264, HEVC, AV1, VP9, MPEG-2/4, DivX and more, plus MP3, FLAC, WAV, AAC, WMA, APE, Opus, AC-3, DTS and TrueHD. Subtitles as SRT, VTT, ASS and embedded Blu-ray and DVD subtitles.',
-q4:'Why does Windows warn me on first launch?',a4:'The EXE isn’t signed with a paid code-signing certificate. Click “More info” and “Run anyway”. If you want to be sure, build Lumen yourself from source with build.bat.',
+q7:'Does Lumen play DVDs?',a7:'Yes. Insert a DVD and Lumen detects it right away, finds the main feature, picks the audio track in your language and starts playback – deinterlaced and in proper 16:9. Store-bought movie DVDs and Blu-rays are usually copy-protected (CSS/AACS), though. Lumen detects this and tells you clearly, but it does not circumvent copy protection. Self-burned DVDs and your own recordings play just fine.',q4:'Why does Windows warn me on first launch?',a4:'The EXE isn’t signed with a paid code-signing certificate. Click “More info” and “Run anyway”. If you want to be sure, build Lumen yourself from source with build.bat.',
 q5:'YouTube won’t load – what now?',a5:'In Lumen, go to Downloads and click “Test connection”: it shows step by step where things go wrong. “Update now” usually helps, since YouTube changes often. Otherwise Lumen updates yt-dlp automatically every few days.',
 q6:'Am I allowed to download YouTube videos?',a6:'Only download what you’re allowed to: your own videos, freely licensed content or content you have the creator’s permission for. Respect YouTube’s terms of service.',
 foot:'Open source under the MIT license. Includes FFmpeg (GPL), yt-dlp (Unlicense) and Deno (MIT).',issues:'Report a bug'}
@@ -391,7 +392,7 @@ function demoText(l){
 }
 
 /* Formate-Laufband */
-{const F=['MP4','MKV','AVI','WMV','MOV','FLV','WebM','MPG','TS','VOB','HEVC','AV1','VP9','DivX','ProRes','MP3','FLAC','WAV','AAC','WMA','APE','Opus','AC-3','DTS','TrueHD','SRT','ASS','PGS','YouTube'];
+{const F=['DVD','MP4','MKV','AVI','WMV','MOV','FLV','WebM','MPG','TS','VOB','HEVC','AV1','VP9','DivX','ProRes','MP3','FLAC','WAV','AAC','WMA','APE','Opus','AC-3','DTS','TrueHD','SRT','ASS','PGS','YouTube'];
  const h=F.map(x=>`<span${/HEVC|AV1|DTS|YouTube|FLAC/.test(x)?' class="h"':''}>${x}</span>`).join('');document.getElementById('fmts').innerHTML=h+h}
 
 /* Galerie */

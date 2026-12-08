@@ -16,6 +16,13 @@ Ein Desktop-Mediaplayer für Windows, der praktisch jedes Video- und Audioformat
 - Playlist mit Suche, Sortieren per Ziehen, Zufall, Wiederholen und „Weiterschauen, wo du aufgehört hast“
 - Bei Musik: Visualisierung mit Cover
 
+**DVDs und Discs**
+- Erkennt eingelegte DVDs sofort und startet den Hauptfilm automatisch (abschaltbar)
+- Liest das DVD-Inhaltsverzeichnis (IFO): Hauptfilm, Laufzeit, Ton- und Untertitelsprachen; Menüs und Trailer werden übersprungen
+- Deinterlacing und korrektes 16:9-Seitenverhältnis, Tonspurwahl (z. B. Deutsch 5.1 / Englisch), DVD-Untertitel
+- Titelauswahl, Auswerfen per Knopf, ungeschützte Blu-rays, Daten-Discs mit Videos
+- Kopiergeschützte Discs (CSS/AACS) werden erkannt und klar gemeldet – Lumen umgeht keinen Kopierschutz
+
 **YouTube**
 - Suchen oder Links zu Videos, Playlists und Kanälen einfügen
 - Kanalseiten wie auf YouTube: Banner, Abonnenten, Reiter Videos / Shorts / Live / Playlists
@@ -75,6 +82,7 @@ media.js        Medien-Engine: ffprobe-Analyse, Direkt-Wiedergabe mit Range-Requ
                 FFmpeg-Echtzeit-Umwandlung, Vorschaubilder, Cover, Untertitel,
                 Online-Streams (Bild + Ton ohne Neukodierung zusammengesetzt)
 yt.js           YouTube-Engine: Suche, Kanäle, Playlists, Stream-Infos, Download-Warteschlange
+disc.js         Disc-Engine: Laufwerke überwachen, DVD-IFO lesen, Hauptfilm, Kopierschutz erkennen
 app/index.html  komplette Oberfläche (HTML, CSS, JS in einer Datei, inkl. DE/EN-Übersetzung)
 build/          App-Icon
 tools/          ffmpeg.exe, ffprobe.exe, yt-dlp.exe, deno.exe (von build.bat befüllt, nicht im Git)
@@ -100,6 +108,7 @@ Lumen Player is an Electron desktop media player for Windows.
 - **Any format**: hardware decoding where Windows supports it; everything else (AVI, WMV, AC-3, DTS, …) is converted on the fly by the bundled FFmpeg, with seeking, multiple audio tracks and embedded subtitles.
 - **YouTube inside the player**: search, channel pages (videos, shorts, live, playlists), playlists, up to 4K, chapters and subtitles.
 - **Downloader**: single videos or whole playlists as video (MP4/MKV) or audio (MP3/M4A), sorted into `Videos\Lumen Player\<channel>\` and `Music\Lumen Player\<channel>\`.
+- **DVDs**: detected on insert, main feature starts automatically with the right audio language, deinterlacing and 16:9; copy-protected discs (CSS/AACS) are detected and reported, never circumvented.
 - **Interface** in German or English (switch top right).
 
 **Website:** `website/` is a standalone bilingual landing page; `netlify.toml` makes Netlify publish it as-is.
