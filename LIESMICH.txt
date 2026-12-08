@@ -1,4 +1,4 @@
-LUMEN PLAYER 1.4 - Mediaplayer + YouTube + Downloader
+LUMEN PLAYER 1.5 - Mediaplayer + YouTube + Downloader
 =====================================================
 
 SO BAUST DU DAS PROGRAMM (Windows, einmalig ca. 5-10 Minuten)
@@ -10,15 +10,27 @@ SO BAUST DU DAS PROGRAMM (Windows, einmalig ca. 5-10 Minuten)
      yt-dlp.exe                 YouTube-Suche, Wiedergabe, Downloads
      deno.exe                   wird von yt-dlp fuer YouTube benoetigt
 4. Danach oeffnet sich der Ordner "dist" mit:
-     Lumen-Player-Setup-1.4.0.exe     Installer: Startmenue, Desktop-Verknuepfung,
+     Lumen-Player-Setup-1.5.0.exe     Installer: Startmenue, Desktop-Verknuepfung,
                                       "Oeffnen mit" fuer alle Video- und Audiodateien
-     Lumen-Player-Portable-1.4.0.exe  Einzelne EXE ohne Installation
+     Lumen-Player-Portable-1.5.0.exe  Einzelne EXE ohne Installation
 
 Lokale Dateien spielt Lumen komplett offline ab. YouTube braucht Internet.
 Klappt ein Download in build.bat nicht, zeigt sie dir, welche Datei du von Hand
 in den Ordner "tools" legen musst.
 
 Nur ausprobieren ohne Installer: nach build.bat einfach start.bat starten.
+
+HANDY (ANDROID)
+---------------
+Lumen gibt es auch als Android-App (Android 10+), mit derselben Oberflaeche.
+APK ohne Android Studio:
+  1. Auf GitHub im Repository: Actions > Android-Build > Run workflow
+  2. ca. 10 Minuten warten, Lauf oeffnen, unten bei "Artifacts" die Datei
+     "Lumen-Player-Android" laden (ZIP)
+  3. ZIP auf dem Handy oeffnen, "Lumen-Player-arm64-v8a.apk" antippen
+  4. Einmal "Installation aus dieser Quelle zulassen" bestaetigen > Installieren
+Downloads landen am Handy in Movies/Lumen Player und Music/Lumen Player.
+Details: android/README.md
 
 DVDS UND DISCS
 --------------

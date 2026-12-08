@@ -1,6 +1,6 @@
 # Lumen Player
 
-Ein Desktop-Mediaplayer für Windows, der praktisch jedes Video- und Audioformat abspielt, YouTube direkt im Player zeigt und Videos, Musik und ganze Playlists herunterlädt. Gebaut mit Electron, FFmpeg und yt-dlp. Die Oberfläche gibt es auf Deutsch und Englisch.
+Ein Mediaplayer für Windows und Android, der praktisch jedes Video- und Audioformat abspielt, YouTube direkt im Player zeigt und Videos, Musik und ganze Playlists herunterlädt. Gebaut mit Electron, FFmpeg und yt-dlp. Die Oberfläche gibt es auf Deutsch und Englisch.
 
 *A Windows desktop media player that plays practically any video or audio format, streams YouTube inside the player and downloads videos, music and whole playlists. German and English interface – see [English summary](#english-summary).*
 
@@ -41,9 +41,15 @@ Ein Desktop-Mediaplayer für Windows, der praktisch jedes Video- und Audioformat
 
 *Screenshots mit Testdaten.*
 
+## Handy (Android)
+
+Lumen gibt es auch als Android-App, mit derselben Oberfläche und denselben Funktionen: Wiedergabe über libVLC (jedes Format), YouTube mit Kanälen und Playlists, Downloads direkt in **Movies/Lumen Player** und **Music/Lumen Player**, Bild-im-Bild und „Teilen“ aus der YouTube-App.
+
+**APK ohne Android Studio:** auf GitHub **Actions → Android-Build → Run workflow**, nach etwa 10 Minuten unter **Artifacts** die Datei `Lumen-Player-Android` laden, auf dem Handy `Lumen-Player-arm64-v8a.apk` öffnen und installieren. Mehr dazu in [`android/README.md`](android/README.md).
+
 ## Herunterladen
 
-Fertige Windows-Versionen (Installer und portable EXE) erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.3.0` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
+Fertige Versionen – Windows-Installer, portable EXE und Android-APK – erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.5.0` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
 
 ## Selbst bauen (Windows)
 
@@ -83,6 +89,7 @@ media.js        Medien-Engine: ffprobe-Analyse, Direkt-Wiedergabe mit Range-Requ
                 Online-Streams (Bild + Ton ohne Neukodierung zusammengesetzt)
 yt.js           YouTube-Engine: Suche, Kanäle, Playlists, Stream-Infos, Download-Warteschlange
 disc.js         Disc-Engine: Laufwerke überwachen, DVD-IFO lesen, Hauptfilm, Kopierschutz erkennen
+android/        Handy-App: Kotlin-Hülle mit libVLC und yt-dlp, nutzt dieselbe Oberfläche und yt.js
 app/index.html  komplette Oberfläche (HTML, CSS, JS in einer Datei, inkl. DE/EN-Übersetzung)
 build/          App-Icon
 tools/          ffmpeg.exe, ffprobe.exe, yt-dlp.exe, deno.exe (von build.bat befüllt, nicht im Git)
@@ -103,7 +110,7 @@ Lumen Player steht unter der [MIT-Lizenz](LICENSE). Mitgelieferte Werkzeuge habe
 
 ## English summary
 
-Lumen Player is an Electron desktop media player for Windows.
+Lumen Player is a media player for Windows (Electron) and Android (libVLC + the same web interface).
 
 - **Any format**: hardware decoding where Windows supports it; everything else (AVI, WMV, AC-3, DTS, …) is converted on the fly by the bundled FFmpeg, with seeking, multiple audio tracks and embedded subtitles.
 - **YouTube inside the player**: search, channel pages (videos, shorts, live, playlists), playlists, up to 4K, chapters and subtitles.
@@ -112,5 +119,7 @@ Lumen Player is an Electron desktop media player for Windows.
 - **Interface** in German or English (switch top right).
 
 **Website:** `website/` is a standalone bilingual landing page; `netlify.toml` makes Netlify publish it as-is.
+
+**Android:** run the *Android-Build* workflow under Actions and install `Lumen-Player-arm64-v8a.apk` from the artifact – see `android/README.md`.
 
 **Build:** install Node.js LTS and run `build.bat`. It fetches Electron, FFmpeg, yt-dlp and Deno and produces an installer and a portable EXE in `dist/`. Tagged pushes (`v*`) build both on GitHub Actions and attach them to a release.
