@@ -17,7 +17,7 @@ const thumbOf = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const fixUrl = u => !u ? '' : u.startsWith('//') ? 'https:' + u : u;
 const bestThumb = (list, pred) => { const t = (list || []).filter(x => x && x.url && (!pred || pred(x))); t.sort((a, b) => (b.width || 0) - (a.width || 0)); return t[0] ? fixUrl(t[0].url) : ''; };
 
-module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, settings, notify, log = () => {} }) {
+module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, settings, notify, log = () => {}, hooks = {} }) {
   const jobs = new Map();
   let jobSeq = 0;
   const histFile = path.join(dataDir, 'downloads.json');
@@ -303,6 +303,16 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
       if (buf) onLine(buf);
       j.proc = null; j.finished = Date.now();
       if (j.status === 'canceled') { /* bleibt abgebrochen */ }
+      else if (code === 0 && hooks.afterDone) {
+        // z. B. Android: fertige Dateien in die Mediathek (Filme/Musik) verschieben
+        j.status = 'processing'; j.percent = 99.5; j.speed = ''; j.eta = ''; emit(j, true);
+        Promise.resolve().then(() => hooks.afterDone(pub(j))).then(files => {
+          if (Array.isArray(files) && files.length) j.files = files;
+          j.status = 'done'; j.percent = 100;
+        }).catch(e => { j.status = 'error'; j.error = 'Ablegen fehlgeschlagen: ' + (e && e.message || e); })
+          .then(() => { emit(j, true); save(); pump(); });
+        return;
+      }
       else if (code === 0) { j.status = 'done'; j.percent = 100; j.speed = ''; j.eta = ''; }
       else { j.status = 'error'; j.error = j.error || lastErr(err); }
       emit(j, true); save(); pump();
@@ -349,7 +359,10 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
       if (v) {
         const t1 = Date.now(), i = await info(v.url, 720);
         out.push('Video:   ' + (i.ok ? `OK (${i.height}p ${i.vcodec}/${i.acodec}, ${((Date.now() - t1) / 1000).toFixed(1)} s)` : 'FEHLER – ' + i.error));
-        if (i.ok) {
+        if (i.ok && hooks.streamTest) {
+          const ok = await hooks.streamTest(i.stream).catch(() => false);
+          out.push('Stream:  ' + (ok ? 'OK – Daten kommen an' : 'FEHLER – keine Daten (Details im Protokoll)'));
+        } else if (i.ok) {
           const ok = await new Promise(r => { require('http').get(i.stream + '?t=5', res => { let n = 0; res.on('data', d => { n += d.length; if (n > 200000) { res.destroy(); r(true); } }); res.on('end', () => r(n > 200000)); res.on('error', () => r(n > 200000)); }).on('error', () => r(false)); setTimeout(() => r(false), 25000); });
           out.push('Stream:  ' + (ok ? 'OK – Daten kommen an' : 'FEHLER – keine Daten (Details im Protokoll)'));
         }
