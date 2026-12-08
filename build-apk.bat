@@ -57,9 +57,19 @@ rem ===============================================================
 echo.
 echo   [3/5] Android-Plattform 35 ...
 if exist "%SDK%\platforms\android-35\android.jar" if exist "%SDK%\build-tools\34.0.0" goto :sdkok
-echo         Lizenzen werden akzeptiert und Pakete geladen (einige Minuten) ...
-(for /l %%i in (1,1,40) do @echo y) | call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" --licenses >nul 2>nul
-(for /l %%i in (1,1,10) do @echo y) | call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" "platform-tools" "platforms;android-35" "build-tools;34.0.0"
+echo         Mit dem Build nimmst du die Android-SDK-Lizenz von Google an:
+echo         https://developer.android.com/studio/terms
+echo         Pakete werden geladen (einige Minuten) ...
+if not exist "%SDK%\licenses" mkdir "%SDK%\licenses"
+> "%SDK%\licenses\android-sdk-license" (
+  echo.
+  echo 24333f8a63b6825ea9c5514f83c2829b004d1fee
+  echo 8933bad161af4178b1185d1a37fbf41ea5269c55
+  echo d56f5187479451eabf01fb78af6dfcb131a6481e
+)
+> "%T%\yes.txt" (for /l %%i in (1,1,50) do @echo y)
+call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" --licenses < "%T%\yes.txt" >nul 2>nul
+call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" "platform-tools" "platforms;android-35" "build-tools;34.0.0" < "%T%\yes.txt"
 if not exist "%SDK%\platforms\android-35\android.jar" ( echo   [FEHLER] Android-Plattform konnte nicht geladen werden. & goto :fail )
 :sdkok
 set "ANDROID_HOME=%SDK%"
