@@ -1,7 +1,7 @@
 {
   "name": "lumen-player",
   "productName": "Lumen Player",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Mediaplayer mit eingebautem FFmpeg, YouTube-Wiedergabe und Downloader",
   "main": "main.js",
   "author": "schmavis777-hue",
@@ -32,6 +32,7 @@
       "preload.js",
       "media.js",
       "yt.js",
+      "disc.js",
       "app/**/*",
       "build/icon.png",
       "build/icon.ico",

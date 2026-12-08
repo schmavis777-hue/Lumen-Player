@@ -77,7 +77,7 @@ const settings = {
   }
 };
 
-let win = null, rendererReady = false, pending = [], psb = null, yt = null;
+let win = null, rendererReady = false, pending = [], psb = null, yt = null, disc = null;
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 
 const argPaths = argv => argv.slice(app.isPackaged ? 1 : 2).filter(a => a && !a.startsWith('-') && fs.existsSync(a));
@@ -131,7 +131,13 @@ const MEDIA_FILTER = () => [
 ];
 
 /* ---------- Lokale Wiedergabe ---------- */
-ipcMain.on('renderer-ready', () => { rendererReady = true; const p = pending; pending = []; sendPaths(p); });
+ipcMain.on('renderer-ready', () => {
+  rendererReady = true; const p = pending; pending = []; sendPaths(p);
+  if (disc) { for (const d of disc.list()) send('disc', Object.assign({}, d, { initial: true })); disc.start(); }
+});
+ipcMain.handle('disc-list', () => disc ? disc.list() : []);
+ipcMain.handle('disc-scan', async () => { if (disc) await disc.scan(); return disc ? disc.list() : []; });
+ipcMain.handle('disc-eject', (e, root) => disc ? disc.eject(String(root || '')) : false);
 ipcMain.handle('open-files', async () => {
   const r = await dialog.showOpenDialog(win, { title: L('Medien öffnen', 'Open media'), properties: ['openFile', 'multiSelections'], filters: MEDIA_FILTER() });
   return r.canceled ? [] : media.expand(r.filePaths);
@@ -206,9 +212,10 @@ app.whenReady().then(() => {
     ytdlp: ytBin, deno: denoPath, ffmpegDir: ffmpegPath ? path.dirname(ffmpegPath) : null,
     media, dataDir: app.getPath('userData'), settings, notify: send, log
   });
+  disc = require('./disc')({ notify: send, log });
   log(`[start] Lumen ${app.getVersion()} · ffmpeg=${ffmpegPath || '-'} · yt-dlp=${ytBin || '-'} · deno=${denoPath || '-'}`);
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('will-quit', () => { if (yt) yt.stopAll(); media.close(); });
+app.on('will-quit', () => { if (yt) yt.stopAll(); if (disc) disc.stop(); media.close(); });

@@ -96,13 +96,21 @@ module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {} }) {
     const t = Math.max(0, +q.get('t') || 0);
     const a = q.get('a') || '0', vm = q.get('v') || 'x264', vi = +(q.get('vi') || 0), h = +(q.get('h') || 0);
     const burn = q.get('burn');
-    const args = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
+    const args = ['-hide_banner', '-loglevel', 'error', '-nostdin', ...deep(p)];
     if (t > 0) args.push('-ss', t.toFixed(3));
     args.push('-i', p);
+    // Zeilensprung glätten (DVD, TV-Aufnahmen) und anamorphe Pixel quadratisch machen (DVD 16:9)
+    const di = q.get('di') === '1' && vm === 'x264', sq = q.get('sq') === '1' && vm === 'x264';
+    const pre = di ? 'yadif=0:-1:1' : '', post = sq ? 'scale=trunc(iw*sar/2)*2:ih,setsar=1' : '';
     if (vm !== 'none') {
       if (burn != null && burn !== '') {
-        args.push('-filter_complex', `[0:v:${vi}][0:s:${+burn}]overlay=eof_action=pass,format=yuv420p[v]`, '-map', '[v]');
-      } else args.push('-map', `0:v:${vi}`);
+        const a = pre ? `[0:v:${vi}]${pre}[d];[d]` : `[0:v:${vi}]`;
+        args.push('-filter_complex', `${a}[0:s:${+burn}]overlay=eof_action=pass${post ? ',' + post : ''},format=yuv420p[v]`, '-map', '[v]');
+      } else {
+        args.push('-map', `0:v:${vi}`);
+        const vf = [pre, post].filter(Boolean).join(',');
+        if (vf) args.push('-vf', vf);
+      }
     }
     if (a !== 'none') args.push('-map', `0:a:${+a}?`);
     if (vm === 'copy') args.push('-c:v', 'copy');
@@ -240,10 +248,10 @@ module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {} }) {
 
   function serveImage(p, q, req, res, cover) {
     const vi = +(q.get('vi') || 0), t = Math.max(0, +q.get('t') || 0);
-    const args = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
+    const args = ['-hide_banner', '-loglevel', 'error', '-nostdin', ...deep(p)];
     if (!cover && t > 0) args.push('-ss', String(t));
     args.push('-i', p, '-map', `0:v:${vi}`, '-frames:v', '1',
-      '-vf', cover ? "scale='min(640,iw)':-2" : 'scale=320:-2', '-c:v', 'mjpeg', '-q:v', '4', '-f', 'image2pipe', 'pipe:1');
+      '-vf', cover ? "scale='min(640,iw)':-2" : (q.get('sq') === '1' ? 'scale=trunc(iw*sar/2)*2:ih,' : '') + 'scale=320:-2', '-c:v', 'mjpeg', '-q:v', '4', '-f', 'image2pipe', 'pipe:1');
     if (!cover && lastThumb) { try { lastThumb.kill('SIGKILL'); } catch (e) {} }
     const ff = spawn(ffmpeg, args, { windowsHide: true });
     if (!cover) lastThumb = ff;
@@ -252,8 +260,10 @@ module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {} }) {
     ff.stdout.pipe(res);
   }
 
+  // DVD-VOB-Ketten und Transportströme: Tonspuren/Untertitel erscheinen erst später im Strom
+  const deep = p => /^concat:|\.(vob|m2ts|mts|ts|mpg|mpeg)$/i.test(p) ? ['-analyzeduration', '100M', '-probesize', '100M'] : [];
   async function probe(p) {
-    const out = await run(ffprobe, ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', p], { timeout: 30000 });
+    const out = await run(ffprobe, ['-v', 'error', ...deep(p), '-print_format', 'json', '-show_format', '-show_streams', p], { timeout: 60000 });
     if (!out) return null;
     try { return JSON.parse(out.toString('utf8')); } catch (e) { return null; }
   }
@@ -288,8 +298,10 @@ module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {} }) {
       vcodec: v ? v.codec_name : null, pix: v ? v.pix_fmt : null, acodec: a ? a.codec_name : null, channels: a ? a.channels : 0,
       container: fmtName, bitrate: +j.format.bit_rate || 0, size: +j.format.size || 0,
       canCopy: !!(v && v.codec_name === 'h264' && /^yuvj?420p$/.test(v.pix_fmt || '')),
-      audio: auds.map((s, i) => ({ i, codec: s.codec_name, ch: s.channels || 0, lang: tg(s).language || '', title: tg(s).title || '', def: !!(s.disposition && s.disposition.default) })),
-      subs: subs.map((s, i) => ({ i, codec: s.codec_name, lang: tg(s).language || '', title: tg(s).title || '', text: TEXT_SUB.has(s.codec_name), forced: !!(s.disposition && s.disposition.forced) })),
+      interlaced: !!(v && /^(tt|bb|tb|bt)$/.test(v.field_order || '')),
+      anamorphic: !!(v && v.sample_aspect_ratio && !/^(1:1|0:1|N\/A)$/.test(v.sample_aspect_ratio)),
+      audio: auds.map((s, i) => ({ i, id: s.id || '', codec: s.codec_name, ch: s.channels || 0, lang: tg(s).language || '', title: tg(s).title || '', def: !!(s.disposition && s.disposition.default) })),
+      subs: subs.map((s, i) => ({ i, id: s.id || '', codec: s.codec_name, lang: tg(s).language || '', title: tg(s).title || '', text: TEXT_SUB.has(s.codec_name), forced: !!(s.disposition && s.disposition.forced) })),
       title: tags.title || '', artist: tags.artist || tags.album_artist || '', album: tags.album || ''
     };
   }

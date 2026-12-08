@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld('lumen', {
   playing: on => ipcRenderer.send('playing', !!on),
   onOpen: cb => ipcRenderer.on('open-paths', (e, list) => cb(list)),
   ready: () => ipcRenderer.send('renderer-ready'),
+  // Discs (DVD, Blu-ray, Daten-Disc, Audio-CD)
+  discList: () => inv('disc-list'),
+  discScan: () => inv('disc-scan'),
+  discEject: root => inv('disc-eject', root),
+  onDisc: cb => ipcRenderer.on('disc', (e, d) => cb(d)),
+  onDiscRemoved: cb => ipcRenderer.on('disc-removed', (e, root) => cb(root)),
   // YouTube
   ytSearch: (q, n) => inv('yt-search', q, n),
   ytResolve: u => inv('yt-resolve', u),

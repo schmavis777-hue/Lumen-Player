@@ -63,6 +63,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 <symbol id="i-retry" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4.5h4.5"/></symbol>
 <symbol id="i-back2" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8M19 15v6l4-3z"/></symbol>
+<symbol id="i-disc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/><path d="M12 5.5a6.5 6.5 0 0 1 6.5 6.5"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
 </svg>
 
@@ -72,6 +73,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
 .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-right:8px}
 .grow{flex:1}
+.dchip{display:flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:11px;border:1px solid rgba(255,77,46,.5);background:rgba(255,77,46,.12);color:var(--ink);font-weight:700;font-size:13px}
+.dchip[hidden]{display:none}.dchip .i{color:var(--acc);animation:dspin 3s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}
 .lsw{display:flex;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px}
 .lsw button{height:32px;min-width:38px;border:0;border-radius:8px;background:none;font-weight:700;font-size:13px;color:var(--mute);letter-spacing:.02em}
 .lsw button:hover{color:var(--ink)}.lsw button.on{background:var(--acc);color:var(--accInk)}
@@ -104,6 +108,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radiu
   <span class="grow"></span>
   <button class="btn pri" id="hOpen"><svg class="i"><use href="#i-file"/></svg><span class="lbl">Dateien öffnen</span></button>
   <button class="btn" id="hDir"><svg class="i"><use href="#i-folder"/></svg><span class="lbl">Ordner</span></button>
+  <button class="dchip" id="discChip" hidden aria-label="Disc"><svg class="i"><use href="#i-disc"/></svg><span id="discChipT">DVD</span></button>
   <div class="lsw" id="langSw" role="group" aria-label="Sprache"><button data-l="de" class="on" title="Deutsch">DE</button><button data-l="en" title="English">EN</button></div>
   <button class="btn ic" id="hHelp" aria-label="Tastenkürzel"><svg class="i"><use href="#i-help"/></svg></button>
   <input type="file" id="fIn" multiple hidden>
@@ -572,6 +577,28 @@ pre.diag:empty{display:none}
 .mini .cb.big{width:44px;height:44px}
 .mini .sb{background:#1f1f24;border-color:#33333a;color:#fff}
 </style>
+<style>
+.dcard{position:fixed;top:66px;right:max(1.4vw,12px);z-index:55;width:min(420px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.45);animation:din .25s ease-out}
+.dcard[hidden]{display:none}
+@keyframes din{from{opacity:0;transform:translateY(-8px)}}
+.dch{display:flex;gap:12px;align-items:center}
+.dch>div{flex:1;min-width:0}
+.dch small{display:block;color:var(--acc);font-weight:700;font-size:12.5px}
+.dch b{display:block;font-size:19px;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dic{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#141417 0 18%,#ff4d2e 19% 30%,#2a1510 31% 100%);display:grid;place-items:center;color:#fff;flex:none;animation:dspin 4s linear infinite}
+.dic .i{opacity:0}
+.dmeta{margin:10px 0 0;color:var(--mute);font-size:14px}
+.dwarn{margin:10px 0 0;font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:12px;background:light-dark(#fff1ec,#20110d);border:1px solid light-dark(#ffcbbd,#4a2117)}
+.dtl{display:grid;gap:4px;margin-top:10px;max-height:240px;overflow:auto}
+.dtl button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:14px}
+.dtl button:hover{border-color:var(--acc)}
+.dtl small{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtl .i{width:16px;height:16px;color:var(--acc)}
+.dcard .bts{margin-top:12px}.dcard .btn{height:40px}
+.dcard .chk{min-height:34px;font-size:13px;margin-top:6px}
+</style>
+<div class="dcard" id="discCard" hidden role="dialog" aria-label="Disc"></div>
+
 <div class="mini" id="mini" hidden>
   <div class="mt" id="miniT"></div>
   <div class="mi"><b id="miniTitle" translate="no"></b><span id="miniTime"></span><div class="mbar"><i id="miniBar"></i></div></div>
@@ -713,7 +740,14 @@ const EN={
 'Link konnte nicht geöffnet werden':'Link couldn’t be opened','Unbekannter Fehler':'Unknown error','Das ist kein gültiger Link.':'That’s not a valid link.','Keine abspielbare Version gefunden.':'No playable version found.',
 'Antwort von yt-dlp unlesbar':'Unreadable response from yt-dlp','yt-dlp fehlt – build.bat erneut ausführen.':'yt-dlp is missing – run build.bat again.','Video nicht verfügbar':'Video not available',
 'Keine Antwort':'No answer','Prüfe yt-dlp, Deno, FFmpeg, Suche und Stream … (bis zu 30 s)':'Checking yt-dlp, Deno, FFmpeg, search and stream … (up to 30 s)',
-'yt-dlp wurde nicht gefunden – build.bat erneut ausführen.':'yt-dlp wasn’t found – run build.bat again.','Sprache':'Language'
+'yt-dlp wurde nicht gefunden – build.bat erneut ausführen.':'yt-dlp wasn’t found – run build.bat again.','Sprache':'Language',
+'DVD erkannt':'DVD detected','Blu-ray erkannt':'Blu-ray detected','Daten-Disc erkannt':'Data disc detected','Audio-CD erkannt':'Audio CD detected','Disc erkannt':'Disc detected',
+'Hauptfilm':'Main feature','Hauptfilm abspielen':'Play main feature','Auswerfen':'Eject','Eingelegte Discs automatisch abspielen':'Play inserted discs automatically',
+'Diese DVD ist kopiergeschützt (CSS). Lumen spielt nur DVDs ohne Kopierschutz ab – zum Beispiel selbst gebrannte oder eigene Aufnahmen. Für gekaufte Film-DVDs brauchst du einen Player mit DVD-Lizenz.':'This DVD is copy-protected (CSS). Lumen only plays DVDs without copy protection – for example self-burned discs or your own recordings. For store-bought movie DVDs you need a player with a DVD license.',
+'Diese Blu-ray ist kopiergeschützt (AACS). Lumen spielt nur Blu-rays ohne Kopierschutz ab.':'This Blu-ray is copy-protected (AACS). Lumen only plays Blu-rays without copy protection.',
+'Audio-CDs kann Lumen noch nicht direkt abspielen. Tipp: Mit dem Windows Media Player lassen sich die Titel als Dateien speichern („Rippen“) – die spielt Lumen dann ab.':'Lumen can’t play audio CDs directly yet. Tip: Windows Media Player can save the tracks as files (“ripping”) – Lumen plays those.',
+'Disc entfernt':'Disc removed','Wird ausgeworfen …':'Ejecting …','Auswerfen nicht möglich':'Couldn’t eject','Keine Titel gefunden':'No titles found','Daten-Disc':'Data disc','Audio-CD':'Audio CD',
+'Untertitel eingebrannt':'subtitles burned in','Disc':'Disc'
 };
 const PAT=[
  [/^(\d+) Titel · (.+) gesamt$/,(m)=>`${m[1]} ${m[1]==='1'?'track':'tracks'} · ${m[2]} total`],
@@ -732,6 +766,8 @@ const PAT=[
  [/^Equalizer: (.+)$/,m=>`Equalizer: ${tr(m[1])}`],[/^(.+) s$/,m=>/^[+−-]?[\d,]+$/.test(m[1])?`${m[1].replace(',','.')} s`:null],
  [/^(Video|Audio)-Download gestartet( \(ganze Playlist\))?$/,m=>`${m[1]} download started${m[2]?' (whole playlist)':''}`],
  [/^Download fertig: (.*)$/s,m=>`Download finished: ${m[1]}`],[/^Download fehlgeschlagen: (.*)$/s,m=>`Download failed: ${m[1]}`],
+ [/^Laufwerk (.+)$/,m=>`Drive ${m[1]}`],[/^Hauptfilm (.+)$/,m=>`Main feature ${m[1]}`],[/^Titel (\d+)$/,m=>`Title ${m[1]}`],[/^Titel \((\d+)\)$/,m=>`Titles (${m[1]})`],
+ [/^(\d+) Titel$/,m=>`${m[1]} tracks`],[/^(\d+) Mediendateien$/,m=>`${m[1]} media files`],[/^(\d+) Discs$/,m=>`${m[1]} discs`],[/^„(.+)“ wird abgespielt$/s,m=>`Playing “${m[1]}”`],
  [/^Titel (\d+) von (\d+)$/,m=>`Track ${m[1]} of ${m[2]}`],[/^noch (.+)$/,m=>`${m[1]} left`],[/^(\d+) Dateien$/,m=>`${m[1]} files`],
  [/^(\d+) aktiv$/,m=>`${m[1]} active`],[/^(\d+) fertig$/,m=>`${m[1]} done`],
  [/^Fehler: (.*)$/s,m=>`Error: ${tr(m[1])}`],[/^Abspielen \/ Pause$/,()=>'Play / pause'],
@@ -808,6 +844,7 @@ function setLang(l,init){
     try{dlRender()}catch(e){}
     try{if(ytCur&&ytCache.has(JSON.stringify(ytCur)))ytLoad(ytCur);else if(ytCur&&ytCur.t==='home')ytLoad(ytCur)}catch(e){}
     if(stage.classList.contains('has')&&list[cur]&&list[cur].yt)dlBtnLabel(list[cur]);
+    if(discShown&&discs.get(discShown))renderDiscCard(discs.get(discShown));
     osd(LANG==='en'?'Language: English':'Sprache: Deutsch');
   }
 }
@@ -902,6 +939,11 @@ function play(i){
 function startNative(it,r){
   stage.classList.remove('wait');
   if(!r||!r.ok){showErr((r&&r.error)||'Die Datei konnte nicht gelesen werden.');return}
+  if(it.disc){const D=it.disc;if(D.duration>0)r.duration=D.duration;
+    r.audio.forEach(a=>{const n=parseInt(a.id,16);const x=isNaN(n)?null:D.audio[n&7];if(x){if(x.lang)a.lang=x.lang;if(x.ch>a.ch)a.ch=x.ch}});
+    r.subs.forEach(s=>{const n=parseInt(s.id,16);const x=n>=0x20&&n<0x40?D.subs[n-0x20]:null;if(x&&x.lang)s.lang=x.lang});
+    const pref=LANG==='en'?'en':'de',k=r.audio.findIndex(a=>a.lang===pref);if(k>0)aIdx=k;
+    if(r.title&&/^(dvd|title|vts)/i.test(r.title))r.title='';}
   mi=r;it.dur=r.duration;it.kind=r.hasVideo?'video':'audio';if(r.hasVideo){it.w=r.width;it.h=r.height}
   if(r.title)$('#aT').textContent=r.title;
   $('#aM').textContent=[r.artist,r.album].filter(Boolean).join(' · ')||(it.ext+' · '+fsize(it.size));
@@ -914,7 +956,7 @@ function startNative(it,r){
   load(t,true);renderList();renderInfo();
 }
 function needStream(){return !mi.direct||forced||aIdx!==0||burn!=null}
-const surl=t=>mi.stream+'?t='+t.toFixed(2)+'&a='+(mi.audio.length?aIdx:'none')+'&v='+vmode+'&vi='+mi.vi+'&h='+(mi.height||0)+(burn!=null?'&burn='+burn:'');
+const surl=t=>mi.stream+'?t='+t.toFixed(2)+'&a='+(mi.audio.length?aIdx:'none')+'&v='+vmode+'&vi='+mi.vi+'&h='+(mi.height||0)+(burn!=null?'&burn='+burn:'')+(mi.interlaced?'&di=1':'')+(mi.anamorphic?'&sq=1':'');
 function load(t,playIt){
   if(!mi)return;pend=null;clearTimeout(seekT);
   if(mi.remote){mode='stream';off=mi.live?0:t;vmode='copy';startAt=0;v.src=mi.stream+'?t='+off.toFixed(2);stage.classList.add('wait')}
@@ -925,6 +967,8 @@ function load(t,playIt){
 }
 function setBadge(){
   let s='';
+  const di=list[cur]&&list[cur].disc;
+  if(di&&mi&&!mi.remote){s=discTypeName(di.type)+' · '+(LANG==='en'?'Drive ':'Laufwerk ')+di.drive+(burn!=null?' · Untertitel eingebrannt':'');$('#badge').textContent=s;return}
   if(mi&&mi.remote){s='YouTube · '+(mi.height?mi.height+'p':'')+(mi.live?' · LIVE':'');$('#badge').textContent=s;return}
   if(mode==='stream'&&mi){
     const vc=(mi.vcodec||'').toUpperCase().replace('MPEG4','MPEG-4'),ac=(mi.audio[aIdx]||{}).codec||'';
@@ -1003,7 +1047,7 @@ function pvSeek(t){if(pvBusy){pvWant=t;return}pvBusy=true;clearTimeout(pvT);pvT=
 const thImg=new Image();thImg.crossOrigin='anonymous';let thBusy=false,thWant=null,thLast=-1;
 thImg.onload=()=>{const c=$('#thumb');try{c.getContext('2d').drawImage(thImg,0,0,c.width,c.height)}catch(e){}thBusy=false;if(thWant!=null){const t=thWant;thWant=null;thumbN(t)}};
 thImg.onerror=()=>{thBusy=false};
-function thumbN(t){t=Math.floor(t);if(t===thLast)return;if(thBusy){thWant=t;return}thBusy=true;thLast=t;thImg.src=mi.thumb+'?t='+t+'&vi='+mi.vi}
+function thumbN(t){t=Math.floor(t);if(t===thLast)return;if(thBusy){thWant=t;return}thBusy=true;thLast=t;thImg.src=mi.thumb+'?t='+t+'&vi='+mi.vi+(mi.anamorphic?'&sq=1':'')}
 function hover(e){
   const d=D();if(!isFinite(d))return;const p=pct(e),t=p*d,tip=$('#tip'),w=bar.clientWidth;
   const noThumb=audioOnly||(mi&&mi.remote);
@@ -1267,6 +1311,7 @@ function renderInfo(){
     rows.push(['Video',`${(y.vcodec||'').toUpperCase()} · ${y.height}p${y.fps?' · '+y.fps+' fps':''}`],['Audio',(y.acodec||'').toUpperCase()],['Wiedergabe','Online-Stream, ohne Neukodierung']);
     if(y.chapters.length)rows.push(['Kapitel',String(y.chapters.length)]);
   }else if(mi){
+    if(it.disc)rows=[['Quelle',discTypeName(it.disc.type)+' · Laufwerk '+it.disc.drive],['Disc',it.disc.label],['Dauer',fmt(d)]];
     rows.push(['Container',mi.container.split(',')[0].toUpperCase()]);
     if(mi.hasVideo)rows.push(['Video',`${(mi.vcodec||'').toUpperCase()} · ${mi.width} × ${mi.height}${mi.fps?' · '+String(mi.fps).replace('.',',')+' fps':''}${mi.pix&&/10/.test(mi.pix)?' · 10 Bit':''}`]);
     const a=mi.audio[aIdx];if(a)rows.push(['Audio',`${(a.codec||'').toUpperCase()} · ${chs(a.ch)}${a.lang?' · '+lang(a.lang):''}`]);
@@ -1585,6 +1630,81 @@ $('#miniPlay').onclick=toggle;$('#miniOpen').onclick=()=>setView('player');
 if(N){
   N.getSettings().then(s=>{SET=s;showSettings()});
   N.engine().then(e=>{engineInfo=e;if(e.ytdlp&&Date.now()-ls.get('ytUpd',0)>3*864e5)setTimeout(()=>ytUpdate(true),8000)});
+}
+
+/* ---------- Discs: DVD, Blu-ray, Daten-Disc, Audio-CD ---------- */
+const discs=new Map();let discShown=null,discTitlesOpen=false;
+const discAuto=()=>ls.get('discAuto',true);
+const discTypeName=t=>({dvd:'DVD',bluray:'Blu-ray',data:'Daten-Disc',audiocd:'Audio-CD'}[t]||'Disc');
+const langL=l=>{const n=lang(l);return LANG==='en'&&EN[n]?EN[n]:n};
+function discLangs(t){const a=(t.audio||[]).map(x=>[langL(x.lang),x.ch>=6?'5.1':''].filter(Boolean).join(' ')).filter(Boolean);return [...new Set(a)].join(', ')}
+function discItem(d,t){
+  return{id:++uid,disc:{root:d.root,label:d.label,type:d.type,vts:t.vts,audio:t.audio||[],subs:t.subs||[],duration:t.duration||0,drive:d.drive},
+    path:t.input,fname:'disc:'+d.label+':'+t.vts,name:d.label+(t.vts!==d.main?' – '+(LANG==='en'?'Title ':'Titel ')+t.vts:''),
+    ext:d.type==='bluray'?'Blu-ray':'DVD',size:t.size||0,dur:t.duration||NaN,kind:'video',probed:true,err:false};
+}
+function playDisc(d,vts){
+  const t=d.titles.find(x=>x.vts===vts)||d.titles[0];if(!t)return;
+  const fn='disc:'+d.label+':'+t.vts;let i=list.findIndex(x=>x.fname===fn&&x.disc&&x.disc.root===d.root);
+  if(i<0){list.push(discItem(d,t));i=list.length-1}
+  hideDiscCard();setView('player');play(i);
+}
+function renderDiscCard(d){
+  const c=$('#discCard');if(!d){c.hidden=true;return}
+  const head=`<div class="dch"><span class="dic"><svg class="i"><use href="#i-disc"/></svg></span><div><small>${esc(discTypeName(d.type))} erkannt · Laufwerk ${esc(d.drive)}</small><b translate="no">${esc(d.label)}</b></div><button class="tb" data-dc="close" aria-label="Schliessen"><svg class="i"><use href="#i-x"/></svg></button></div>`;
+  let body='',btns='';
+  const ej=`<button class="sb" data-dc="eject">Auswerfen</button>`;
+  if((d.type==='dvd'||d.type==='bluray')&&d.protected){
+    body=`<p class="dwarn">${d.type==='dvd'?'Diese DVD ist kopiergeschützt (CSS). Lumen spielt nur DVDs ohne Kopierschutz ab – zum Beispiel selbst gebrannte oder eigene Aufnahmen. Für gekaufte Film-DVDs brauchst du einen Player mit DVD-Lizenz.':'Diese Blu-ray ist kopiergeschützt (AACS). Lumen spielt nur Blu-rays ohne Kopierschutz ab.'}</p>`;btns=ej;
+  }else if(d.type==='dvd'||d.type==='bluray'){
+    const m=d.titles.find(t=>t.vts===d.main)||d.titles[0];
+    if(!m){body='<p class="dwarn">Keine Titel gefunden</p>';btns=ej}
+    else{
+      body=`<p class="dmeta">${esc([m.duration?'Hauptfilm '+fmt(m.duration):'Hauptfilm',discLangs(m)].filter(Boolean).join(' · '))}</p>`;
+      if(d.titles.length>1&&discTitlesOpen)body+=`<div class="dtl">${d.titles.map(t=>`<button data-dc="title" data-v="${t.vts}"><span>${t.vts===d.main?'Hauptfilm':'Titel '+t.vts}</span><small>${esc([t.duration?fmt(t.duration):'',fsize(t.size),discLangs(t)].filter(Boolean).join(' · '))}</small><svg class="i"><use href="#i-play"/></svg></button>`).join('')}</div>`;
+      btns=`<button class="btn pri" data-dc="play"><svg class="i"><use href="#i-play"/></svg>Hauptfilm abspielen</button>${d.titles.length>1?`<button class="sb" data-dc="titles">Titel (${d.titles.length})</button>`:''}${ej}`;
+    }
+    body+=`<label class="chk"><input type="checkbox" data-dc="auto" ${discAuto()?'checked':''}> Eingelegte Discs automatisch abspielen</label>`;
+  }else if(d.type==='data'){
+    body=`<p class="dmeta">${d.files} Mediendateien</p>`;btns=`<button class="btn pri" data-dc="data"><svg class="i"><use href="#i-play"/></svg>Alle abspielen</button>${ej}`;
+  }else if(d.type==='audiocd'){
+    body=`<p class="dmeta">${d.tracks} Titel</p><p class="dwarn">Audio-CDs kann Lumen noch nicht direkt abspielen. Tipp: Mit dem Windows Media Player lassen sich die Titel als Dateien speichern („Rippen“) – die spielt Lumen dann ab.</p>`;btns=ej;
+  }
+  c.innerHTML=head+body+`<div class="bts">${btns}</div>`;c.dataset.root=d.root;c.hidden=false;discShown=d.root;
+}
+function hideDiscCard(){$('#discCard').hidden=true;discShown=null;discTitlesOpen=false}
+function updChip(){
+  const ch=$('#discChip'),all=[...discs.values()];ch.hidden=!all.length;
+  if(all.length)$('#discChipT').textContent=all.length>1?all.length+' Discs':discTypeName(all[0].type);
+}
+$('#discChip').onclick=()=>{const all=[...discs.values()];if(!all.length)return;if(!$('#discCard').hidden&&all.length===1){hideDiscCard();return}
+  const i=all.findIndex(d=>d.root===discShown);renderDiscCard(all[(i+1)%all.length])};
+$('#discCard').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-dc]');if(!b)return;const d=discs.get($('#discCard').dataset.root);const a=b.dataset.dc;
+  if(a==='auto'){ls.set('discAuto',b.checked);return}
+  if(a==='close'){hideDiscCard();return}
+  if(!d)return;
+  if(a==='play')playDisc(d,d.main);
+  if(a==='title')playDisc(d,+b.dataset.v);
+  if(a==='titles'){discTitlesOpen=!discTitlesOpen;renderDiscCard(d)}
+  if(a==='data'){N.expand([d.root]).then(l=>{hideDiscCard();setView('player');addEntries(l,true)})}
+  if(a==='eject'){osd('Wird ausgeworfen …');const it=list[cur];if(it&&it.disc&&it.disc.root===d.root){v.pause()}const ok=await N.discEject(d.root);if(!ok)osd('Auswerfen nicht möglich')}
+});
+function discRemoved(root){
+  const d=discs.get(root);discs.delete(root);updChip();if(discShown===root)hideDiscCard();
+  const it=list[cur];
+  if(it&&it.disc&&it.disc.root===root){playTok++;resetStage();cur=-1;osd('Disc entfernt')}
+  const keep=list[cur];list=list.filter(x=>!(x.disc&&x.disc.root===root));cur=keep?list.indexOf(keep):-1;renderList();
+}
+if(N&&N.onDisc){
+  N.onDisc(d=>{
+    discs.set(d.root,d);updChip();
+    const playable=(d.type==='dvd'||d.type==='bluray')&&!d.protected&&d.main!=null;
+    const idle=cur<0||!stage.classList.contains('has')||v.paused;
+    if(!d.initial&&playable&&discAuto()&&idle){playDisc(d,d.main);osd(`„${d.label}“ wird abgespielt`)}
+    else renderDiscCard(d);
+  });
+  N.onDiscRemoved(discRemoved);
 }
 
 /* ---------- Reiter & Bedienung ---------- */
