@@ -15,7 +15,10 @@ echo.
 where node >nul 2>nul
 if errorlevel 1 goto :nonode
 
-set "T=%~dp0tools\android"
+rem Werkzeuge ausserhalb des Projekts: Googles sdkmanager.bat stuerzt bei
+rem Klammern im Pfad ab, und eine neue Lumen-Version muss nicht neu laden.
+set "T=%LOCALAPPDATA%\LumenPlayer\android-build"
+if not defined LOCALAPPDATA set "T=C:\LumenPlayer-build\android"
 set "SDK=%T%\sdk"
 set "GV=8.11.1"
 if not exist "%T%" mkdir "%T%"
@@ -167,7 +170,8 @@ exit /b 1
 echo.
 echo   [FEHLER] Der Build ist nicht durchgelaufen.
 echo   Bitte die roten Meldungen oben kopieren und mir schicken.
-echo   Tipp: Ordner "tools\android" loeschen und neu starten hilft bei
+echo   Tipp: Ordner "%%LOCALAPPDATA%%\LumenPlayer\android-build" loeschen und
+echo   neu starten hilft bei
 echo   abgebrochenen Downloads. Blockiert ein Virenscanner (z. B. Avast,
 echo   Kaspersky, ESET) Downloads, dessen HTTPS-Pruefung kurz ausschalten.
 if not defined CI pause
