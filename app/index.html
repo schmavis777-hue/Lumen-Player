@@ -799,6 +799,8 @@ const PAT=[
  [/^Untertitel: (.+)$/s,m=>`Subtitles: ${tr(m[1])}`],[/^Untertitel-Versatz (.+) s$/,m=>`Subtitle offset ${m[1].replace(',','.')} s`],
  [/^Equalizer: (.+)$/,m=>`Equalizer: ${tr(m[1])}`],[/^(.+) s$/,m=>/^[+−-]?[\d,]+$/.test(m[1])?`${m[1].replace(',','.')} s`:null],
  [/^(Video|Audio)-Download gestartet( \(ganze Playlist\))?$/,m=>`${m[1]} download started${m[2]?' (whole playlist)':''}`],
+ [/^(\d+) Videos einzeln in der Warteschlange$/,m=>`${m[1]} videos queued individually`],
+ [/^Playlist wird gelesen …$/,()=>'Reading playlist …'],
  [/^Download fertig: (.*)$/s,m=>`Download finished: ${m[1]}`],[/^Download fehlgeschlagen: (.*)$/s,m=>`Download failed: ${m[1]}`],
  [/^Laufwerk (.+)$/,m=>`Drive ${m[1]}`],[/^Hauptfilm (.+)$/,m=>`Main feature ${m[1]}`],[/^Titel (\d+)$/,m=>`Title ${m[1]}`],[/^Titel \((\d+)\)$/,m=>`Titles (${m[1]})`],
  [/^(\d+) Titel$/,m=>`${m[1]} tracks`],[/^(\d+) Mediendateien$/,m=>`${m[1]} media files`],[/^(\d+) Discs$/,m=>`${m[1]} discs`],[/^„(.+)“ wird abgespielt$/s,m=>`Playing “${m[1]}”`],
@@ -1426,8 +1428,13 @@ $('#dMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dMen
   if(k==='plv'||k==='pla')dlStart({url:it.pl.url,title:it.pl.title,channel:it.pl.channel,thumb:it.thumb},k==='pla'?'audio':'video',true);
   else dlStart({url:it.url,title:it.name,channel:it.channel,thumb:it.thumb},k)};
 function dlStart(e,kind,playlist){
-  if(!N)return;N.dlAdd({url:e.url,title:e.title,channel:e.channel,thumb:e.thumb,kind,playlist:!!playlist}).then(j=>{if(j){jobs.set(j.id,j);dlRender()}});
-  osd((kind==='audio'?'Audio':'Video')+'-Download gestartet'+(playlist?' (ganze Playlist)':''));
+  if(!N)return;
+  if(playlist)osd('Playlist wird gelesen …');
+  N.dlAdd({url:e.url,title:e.title,channel:e.channel,thumb:e.thumb,kind,playlist:!!playlist,plTitle:playlist?e.title:''}).then(r=>{
+    const arr=[].concat(r||[]).filter(Boolean);arr.forEach(j=>jobs.set(j.id,j));dlRender();
+    if(playlist)osd(arr.length>1?arr.length+' Videos einzeln in der Warteschlange':(kind==='audio'?'Audio':'Video')+'-Download gestartet (ganze Playlist)');
+  });
+  if(!playlist)osd((kind==='audio'?'Audio':'Video')+'-Download gestartet');
 }
 
 /* ---------- YouTube-Ansicht: Suche, Kanäle, Playlists ---------- */

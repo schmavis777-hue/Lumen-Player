@@ -206,7 +206,7 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
   /* ---------- Downloads ---------- */
   const pub = j => ({
     id: j.id, url: j.url, title: j.title, channel: j.channel, thumb: j.thumb, kind: j.kind, label: j.label,
-    playlist: j.playlist, status: j.status, percent: j.percent, speed: j.speed, eta: j.eta, item: j.item, items: j.items,
+    playlist: j.playlist, plTitle: j.plTitle, plIndex: j.plIndex, plCount: j.plCount, status: j.status, percent: j.percent, speed: j.speed, eta: j.eta, item: j.item, items: j.items,
     current: j.current, files: j.files, error: j.error, dir: j.dir, created: j.created, finished: j.finished
   });
   let saveT;
@@ -229,7 +229,23 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
     notify('dl-update', pub(j));
   }
 
+  // Ganze Playlist: jedes Video wird ein eigener Download (eigener Fortschritt, einzeln
+  // abbrechen/wiederholen), abgelegt nummeriert im Ordner der Playlist.
+  async function addList(o) {
+    const r = await playlist(o.url, 1000);
+    const entries = (r && r.ok && r.entries) ? r.entries.filter(e => e && e.url) : [];
+    if (!entries.length) return [add({ ...o, playlist: true })];   // Rückfall: wie bisher in einem Durchgang
+    const plTitle = o.plTitle || r.title || o.title || 'Playlist';
+    const width = Math.max(2, String(entries.length).length);
+    return entries.map((e, i) => add({
+      url: e.url, title: e.title, channel: e.channel || o.channel || r.channel || '', thumb: e.thumb || '',
+      kind: o.kind, quality: o.quality, videoFormat: o.videoFormat, audioFormat: o.audioFormat,
+      plTitle, plIndex: i + 1, plCount: entries.length, plWidth: width
+    }));
+  }
+
   function add(o) {
+    if (o.playlist && !o.single) return addList({ ...o, single: true });
     const s = settings.get();
     const kind = o.kind === 'audio' ? 'audio' : 'video';
     const q = o.quality || s.videoQuality, vf = o.videoFormat || s.videoFormat, af = o.audioFormat || s.audioFormat;
@@ -238,7 +254,8 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
       : `Video · ${q === 'best' ? 'Beste' : q + 'p'} · ${vf === 'best' ? 'MKV' : 'MP4'}`;
     const j = {
       id: ++jobSeq, url: o.url, title: o.title || o.url, channel: o.channel || '', thumb: o.thumb || '',
-      kind, q, vf, af, label, playlist: !!o.playlist, status: 'queued', percent: 0, speed: '', eta: '',
+      kind, q, vf, af, label, playlist: !!o.playlist, status: 'queued',
+      plTitle: o.plTitle || '', plIndex: +o.plIndex || 0, plCount: +o.plCount || 0, plWidth: +o.plWidth || 3, percent: 0, speed: '', eta: '',
       item: 0, items: 0, current: '', files: [], error: '', dir: kind === 'audio' ? s.audioDir : s.videoDir,
       created: Date.now(), phase: 0, lastP: 0
     };
@@ -272,7 +289,10 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
       a.push('--embed-chapters');
       if (s.embedSubs) a.push('--write-subs', '--sub-langs', 'de.*,en.*,-live_chat', '--embed-subs');
     }
-    const folder = (s.byChannel ? '%(channel,uploader|YouTube)s/' : '') + (j.playlist ? '%(playlist_title|Playlist)s/%(playlist_index)03d - ' : '');
+    // Playlist-Titel als fester Ordnername: für Windows bereinigen, % für yt-dlp verdoppeln
+    const safe = t => String(t).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/, '').trim().slice(0, 120).replace(/%/g, '%%') || 'Playlist';
+    const plDir = j.plTitle ? `${safe(j.plTitle)}/${String(j.plIndex).padStart(j.plWidth || 3, '0')} - ` : '';
+    const folder = (s.byChannel ? '%(channel,uploader|YouTube)s/' : '') + (j.playlist ? '%(playlist_title|Playlist)s/%(playlist_index)03d - ' : plDir);
     a.push('-P', j.dir, '-o', folder + '%(title)s.%(ext)s', j.url);
     return a;
   }
