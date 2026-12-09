@@ -17,7 +17,7 @@ const thumbOf = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
 const fixUrl = u => !u ? '' : u.startsWith('//') ? 'https:' + u : u;
 const bestThumb = (list, pred) => { const t = (list || []).filter(x => x && x.url && (!pred || pred(x))); t.sort((a, b) => (b.width || 0) - (a.width || 0)); return t[0] ? fixUrl(t[0].url) : ''; };
 
-module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, settings, notify, log = () => {}, hooks = {} }) {
+module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, settings, notify, log = () => {}, hooks = {}, cookies = null }) {
   const jobs = new Map();
   let jobSeq = 0;
   const histFile = path.join(dataDir, 'downloads.json');
@@ -27,9 +27,25 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
   // Zertifikate des Systems umschalten – wie der Browser.
   let systemCerts = false;
   const CERT_ERR = /CERTIFICATE_VERIFY_FAILED|certificate verify failed|self[- ]signed certificate/i;
+  // YouTube-Anmeldung (gegen "Sign in to confirm you're not a bot"): Cookies aus Lumens
+  // Anmeldefenster oder aus einem Browser. Jeder Lauf bekommt eine eigene Kopie der
+  // Cookie-Datei, weil yt-dlp sie am Ende neu schreibt (parallele Downloads).
+  let ckSeq = 0;
+  const cookieArgs = () => {
+    const c = typeof cookies === 'function' ? cookies() : null;
+    if (!c) return [];
+    if (c.browser) return ['--cookies-from-browser', c.browser];
+    if (c.file && fs.existsSync(c.file)) {
+      const tmp = path.join(require('os').tmpdir(), `lumen-ck-${process.pid}-${++ckSeq}.txt`);
+      try { fs.copyFileSync(c.file, tmp); setTimeout(() => fs.unlink(tmp, () => {}), 10 * 60 * 1000).unref?.(); return ['--cookies', tmp]; }
+      catch (e) { return ['--cookies', c.file]; }
+    }
+    return [];
+  };
   const common = () => [
     '--ignore-config', '--no-color',
     ...(systemCerts ? ['--compat-options', 'no-certifi'] : []),
+    ...cookieArgs(),
     ...(deno ? ['--js-runtimes', 'deno:' + deno] : []),
     ...(ffmpegDir ? ['--ffmpeg-location', ffmpegDir] : [])
   ];
@@ -51,7 +67,10 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
       });
     });
   }
+  const LOGIN_MSG = 'YouTube verlangt eine Anmeldung (Bot-Schutz). Unter Downloads › YouTube-Anmeldung einmal „Bei YouTube anmelden“ – danach geht es weiter.';
   const lastErr = s => {
+    if (/Sign in to confirm|not a bot|--cookies-from-browser or --cookies/i.test(String(s || ''))) return LOGIN_MSG;
+    if (/could not (find|copy|decrypt).*cookie|cookies? database|Failed to decrypt with DPAPI|app.bound/i.test(String(s || ''))) return 'Die Anmeldung aus dem Browser konnte nicht gelesen werden. Browser ganz schliessen oder lieber „Bei YouTube anmelden“ in Lumen verwenden.';
     const l = String(s || '').split(/\r?\n/).filter(x => /ERROR/.test(x)).pop() || String(s || '').trim().split(/\r?\n/).pop() || 'Unbekannter Fehler';
     return l.replace(/^ERROR:\s*(\[[^\]]+\]\s*)?(\w{11}:\s*)?/, '').slice(0, 300);
   };
@@ -414,5 +433,12 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
     return { ok: r.code === 0, message: txt, version: await version() };
   }
 
-  return { search, resolve, playlist, channel, diagnose, info, add, cancel, retry, remove, clearDone, list, stopAll, version, update, kindOf };
+  // Nach der Anmeldung: alle Downloads, die an der Anmeldung gescheitert sind, neu starten
+  function retryLogin() {
+    let n = 0;
+    for (const j of jobs.values()) if (j.status === 'error' && j.error === LOGIN_MSG) { retry(j.id); n++; }
+    return n;
+  }
+
+  return { search, resolve, playlist, channel, diagnose, info, add, cancel, retry, retryLogin, remove, clearDone, list, stopAll, version, update, kindOf };
 };

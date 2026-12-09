@@ -39,6 +39,10 @@ contextBridge.exposeInMainWorld('lumen', {
   openLog: () => inv('open-log'),
   ytVersion: () => inv('yt-version'),
   ytUpdate: () => inv('yt-update'),
+  ytLogin: () => inv('yt-login'),
+  ytLogout: () => inv('yt-logout'),
+  ytLoginStatus: () => inv('yt-login-status'),
+  dlRetryLogin: () => inv('dl-retry-login'),
   // Downloads
   dlAdd: o => inv('dl-add', o),
   dlCancel: id => inv('dl-cancel', id),

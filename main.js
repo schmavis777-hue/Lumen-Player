@@ -64,7 +64,7 @@ const settings = {
       videoDir: path.join(app.getPath('videos'), 'Lumen Player'),
       audioDir: path.join(app.getPath('music'), 'Lumen Player'),
       byChannel: true, videoQuality: '1080', videoFormat: 'mp4', audioFormat: 'mp3',
-      embedSubs: false, parallel: 2, watchQuality: '1080', lang: 'de'
+      embedSubs: false, parallel: 2, watchQuality: '1080', lang: 'de', cookiesBrowser: ''
     };
   },
   get() {
@@ -198,6 +198,7 @@ ipcMain.handle('yt-update', () => yt.update());
 ipcMain.handle('dl-add', (e, o) => yt.add(o || {}));
 ipcMain.handle('dl-cancel', (e, id) => yt.cancel(id));
 ipcMain.handle('dl-retry', (e, id) => yt.retry(id));
+ipcMain.handle('dl-retry-login', () => yt.retryLogin());
 ipcMain.handle('dl-remove', (e, id) => yt.remove(id));
 ipcMain.handle('dl-clear', () => yt.clearDone());
 ipcMain.handle('dl-list', () => yt.list());
@@ -210,13 +211,81 @@ ipcMain.handle('pick-dir', async (e, kind) => {
   return settings.set({ [key]: r.filePaths[0] });
 });
 
+/* ---------- YouTube-Anmeldung ----------
+   Ein eigenes Fenster (eigener, dauerhafter Speicher) zeigt die normale Google-Anmeldung.
+   Danach werden die YouTube-Cookies als cookies.txt für yt-dlp gespeichert – nur auf
+   diesem PC, und yt-dlp schickt sie nur an YouTube. */
+const cookieFile = () => path.join(app.getPath('userData'), 'youtube-cookies.txt');
+const loginSession = () => require('electron').session.fromPartition('persist:youtube-login');
+const chromeUA = () => loginSession().getUserAgent().replace(/\s(Electron|lumen-player|Lumen Player)\/\S+/gi, '');
+async function exportCookies() {
+  const all = await loginSession().cookies.get({});
+  const list = all.filter(c => /(^|\.)(youtube\.com|google\.com)$/i.test(c.domain.replace(/^\./, '')));
+  const loggedIn = list.some(c => /youtube\.com$/i.test(c.domain) && /^(LOGIN_INFO|SAPISID|__Secure-3PAPISID)$/.test(c.name));
+  if (!loggedIn) return false;
+  const lines = ['# Netscape HTTP Cookie File', '# Von Lumen Player gespeichert – nur fuer yt-dlp/YouTube', ''];
+  for (const c of list) {
+    const dom = (c.hostOnly ? '' : (c.domain.startsWith('.') ? '' : '.')) + c.domain;
+    lines.push([(c.httpOnly ? '#HttpOnly_' : '') + dom, dom.startsWith('.') ? 'TRUE' : 'FALSE', c.path || '/', c.secure ? 'TRUE' : 'FALSE',
+      String(Math.floor(c.expirationDate || 0)), c.name, c.value].join('\t'));
+  }
+  fs.writeFileSync(cookieFile(), lines.join('\n') + '\n', { mode: 0o600 });
+  return true;
+}
+function loginStatus() {
+  let file = false;
+  try { file = /\tLOGIN_INFO\t|\tSAPISID\t/.test(fs.readFileSync(cookieFile(), 'utf8')); } catch (e) {}
+  return { loggedIn: file, browser: settings.get().cookiesBrowser || '' };
+}
+let loginWin = null;
+ipcMain.handle('yt-login', () => new Promise(resolve => {
+  if (loginWin) { loginWin.focus(); return resolve(loginStatus()); }
+  loginWin = new BrowserWindow({
+    width: 520, height: 720, parent: win, title: L('Bei YouTube anmelden', 'Sign in to YouTube'), autoHideMenuBar: true,
+    backgroundColor: '#ffffff', webPreferences: { partition: 'persist:youtube-login', contextIsolation: true, sandbox: true }
+  });
+  loginWin.webContents.setUserAgent(chromeUA());
+  loginWin.webContents.setWindowOpenHandler(({ url }) => { loginWin.loadURL(url); return { action: 'deny' }; });
+  let done = false;
+  const check = async () => {
+    if (done || !loginWin) return;
+    try {
+      const u = new URL(loginWin.webContents.getURL());
+      if (/(^|\.)youtube\.com$/.test(u.hostname) && await exportCookies()) {
+        done = true; log('[login] YouTube-Anmeldung gespeichert');
+        setTimeout(() => { if (loginWin) loginWin.close(); }, 1200);
+      }
+    } catch (e) {}
+  };
+  loginWin.webContents.on('did-navigate', check);
+  loginWin.webContents.on('did-navigate-in-page', check);
+  loginWin.webContents.on('did-finish-load', check);
+  loginWin.on('closed', async () => {
+    loginWin = null;
+    try { await exportCookies(); } catch (e) {}
+    const st = loginStatus();
+    if (st.loggedIn) st.retried = yt ? yt.retryLogin() : 0;
+    resolve(st);
+  });
+  loginWin.loadURL('https://accounts.google.com/ServiceLogin?service=youtube&passive=true&hl=' + (settings.get().lang === 'en' ? 'en' : 'de') +
+    '&continue=' + encodeURIComponent('https://www.youtube.com/signin?action_handle_signin=true&next=%2F'));
+}));
+ipcMain.handle('yt-login-status', () => loginStatus());
+ipcMain.handle('yt-logout', async () => {
+  try { fs.unlinkSync(cookieFile()); } catch (e) {}
+  try { await loginSession().clearStorageData(); } catch (e) {}
+  log('[login] YouTube-Anmeldung entfernt');
+  return loginStatus();
+});
+
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   settings.get();
   ytBin = ytdlpPath();
   yt = require('./yt')({
     ytdlp: ytBin, deno: denoPath, ffmpegDir: ffmpegPath ? path.dirname(ffmpegPath) : null,
-    media, dataDir: app.getPath('userData'), settings, notify: send, log
+    media, dataDir: app.getPath('userData'), settings, notify: send, log,
+    cookies: () => ({ browser: settings.get().cookiesBrowser || '', file: cookieFile() })
   });
   disc = require('./disc')({ notify: send, log });
   log(`[start] Lumen ${app.getVersion()} · ffmpeg=${ffmpegPath || '-'} · yt-dlp=${ytBin || '-'} · deno=${denoPath || '-'}`);
