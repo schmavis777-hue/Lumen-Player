@@ -1,18 +1,46 @@
-name: build-apk.bat testen
+name: Build-Skripte testen
 
-# Prüft, ob build-apk.bat auf einem frischen Windows-Rechner eine APK baut.
+# Prüft build.bat und build-apk.bat auf frischen Windows-Rechnern – absichtlich
+# in einem Ordner mit Leerzeichen und Klammern, wie "LumenPlayer-1.5.1 (1)".
 on:
   workflow_dispatch:
 
 jobs:
-  test:
+  build-bat:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: 'src'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: In Ordner mit Klammern kopieren
+        shell: cmd
+        run: xcopy /e /i /q src "D:\Test Ordner (1)\LumenPlayer-1.5.1 (1)"
+      - name: build.bat ausführen
+        shell: cmd
+        env:
+          CI: 'true'
+        run: call "D:\Test Ordner (1)\LumenPlayer-1.5.1 (1)\build.bat"
+      - name: Ergebnis
+        shell: cmd
+        run: dir "D:\Test Ordner (1)\LumenPlayer-1.5.1 (1)\dist\*.exe"
+
+  build-apk-bat:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: 'src'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: In Ordner mit Klammern kopieren
+        shell: cmd
+        run: xcopy /e /i /q src "D:\Test Ordner (1)\LumenPlayer-1.5.1 (1)"
       - name: build-apk.bat ausführen
         shell: cmd
         env:
@@ -20,7 +48,7 @@ jobs:
           JAVA_HOME: ''
           ANDROID_HOME: ''
           ANDROID_SDK_ROOT: ''
-        run: call build-apk.bat
+        run: call "D:\Test Ordner (1)\LumenPlayer-1.5.1 (1)\build-apk.bat"
       - name: Ergebnis
         shell: cmd
-        run: dir dist-android
+        run: dir "D:\Test Ordner (1)\LumenPlayer-1.5.1 (1)\dist-android"

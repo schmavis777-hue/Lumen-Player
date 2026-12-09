@@ -84,7 +84,7 @@ if not exist "tools\yt-dlp.exe" call :file "https://github.com/yt-dlp/yt-dlp/rel
 if not exist "tools\yt-dlp.exe" (
   echo   [FEHLER] yt-dlp konnte nicht geladen werden. Von Hand:
   echo     https://github.com/yt-dlp/yt-dlp/releases/latest  -  "yt-dlp.exe"
-  echo     nach %~dp0tools\ kopieren.
+  echo     in den Ordner "tools" dieses Projekts kopieren.
   if not defined CI start "" "https://github.com/yt-dlp/yt-dlp/releases/latest"
   if not defined CI start "" "%~dp0tools"
   goto :fail
@@ -99,7 +99,7 @@ if not exist "tools\deno.exe" call :zip "https://github.com/denoland/deno/releas
 if not exist "tools\deno.exe" (
   echo   [WARNUNG] Deno fehlt. YouTube funktioniert dann nur eingeschraenkt.
   echo     Von Hand: https://github.com/denoland/deno/releases/latest
-  echo     "deno-x86_64-pc-windows-msvc.zip" entpacken, deno.exe nach %~dp0tools\ kopieren.
+  echo     "deno-x86_64-pc-windows-msvc.zip" entpacken, deno.exe in den Ordner "tools" kopieren.
 ) else (
   for /f "tokens=2" %%v in ('tools\deno.exe --version 2^>nul ^| findstr /b "deno"') do echo         Deno %%v bereit.
 )
