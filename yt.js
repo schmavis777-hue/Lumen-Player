@@ -22,13 +22,28 @@ module.exports = function createYT({ ytdlp, deno, ffmpegDir, media, dataDir, set
   let jobSeq = 0;
   const histFile = path.join(dataDir, 'downloads.json');
 
+  // Virenscanner/Firmen-Proxy mit eigenem HTTPS-Zertifikat: yt-dlp bringt eine eigene
+  // Zertifikatsliste mit und kennt es nicht ("CERTIFICATE_VERIFY_FAILED"). Dann auf die
+  // Zertifikate des Systems umschalten – wie der Browser.
+  let systemCerts = false;
+  const CERT_ERR = /CERTIFICATE_VERIFY_FAILED|certificate verify failed|self[- ]signed certificate/i;
   const common = () => [
     '--ignore-config', '--no-color',
+    ...(systemCerts ? ['--compat-options', 'no-certifi'] : []),
     ...(deno ? ['--js-runtimes', 'deno:' + deno] : []),
     ...(ffmpegDir ? ['--ffmpeg-location', ffmpegDir] : [])
   ];
 
-  function run(args, timeout = 90000) {
+  async function run(args, timeout = 90000) {
+    const r = await run1(args, timeout);
+    if (r.code !== 0 && !systemCerts && CERT_ERR.test(r.err)) {
+      systemCerts = true;
+      log('[yt-dlp] Zertifikat wird nicht erkannt (Virenscanner/Proxy?) – nutze ab jetzt die Zertifikate des Systems');
+      return run1(['--compat-options', 'no-certifi', ...args], timeout);
+    }
+    return r;
+  }
+  function run1(args, timeout) {
     return new Promise(res => {
       if (!ytdlp) return res({ code: -1, out: '', err: 'yt-dlp fehlt' });
       execFile(ytdlp, args, { env: ENV, windowsHide: true, maxBuffer: 128e6, timeout, encoding: 'buffer' }, (e, out, err) => {

@@ -24,7 +24,7 @@ const A_OK = new Set(['aac','mp3','opus','vorbis','flac','pcm_s16le','pcm_s24le'
 const C_OK = /^(mov,mp4|matroska|ogg$|mp3$|wav$|flac$|aac$)/;
 const TEXT_SUB = new Set(['subrip','srt','ass','ssa','webvtt','mov_text','text','subviewer','microdvd']);
 
-module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {} }) {
+module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {}, fetch: netFetch }) {
   const reg = new Map(), byPath = new Map(), procs = new Set();
   let port = 0, lastThumb = null;
 
@@ -158,7 +158,7 @@ module.exports = function createMedia({ ffmpeg, ffprobe, log = () => {} }) {
       let last = '';
       for (let i = 0; i < 4; i++) {
         try {
-          const r = await fetch(o.url, { headers: { ...o.headers, Range: `bytes=${a}-${b}` }, signal: ac.signal, redirect: 'follow' });
+          const r = await (netFetch || fetch)(o.url, { headers: { ...o.headers, Range: `bytes=${a}-${b}` }, signal: ac.signal, redirect: 'follow' });
           if (r.status === 206 || r.status === 200) return r;
           last = 'HTTP ' + r.status;
           try { await r.body.cancel(); } catch (e) {}

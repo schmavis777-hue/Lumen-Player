@@ -48,7 +48,13 @@ function log(msg) {
   } catch (e) {}
 }
 
-const media = require('./media')({ ffmpeg: ffmpegPath || 'ffmpeg', ffprobe: ffprobePath || 'ffprobe', log });
+// YouTube-Daten über Chromiums Netzwerk laden: nutzt die Zertifikate und den Proxy von Windows
+// (wichtig, wenn ein Virenscanner HTTPS prüft). Rückfall: Node-fetch.
+const sysFetch = async (url, opts) => {
+  try { return await net.fetch(url, opts); }
+  catch (e) { if (opts && opts.signal && opts.signal.aborted) throw e; return fetch(url, opts); }
+};
+const media = require('./media')({ ffmpeg: ffmpegPath || 'ffmpeg', ffprobe: ffprobePath || 'ffprobe', log, fetch: sysFetch });
 
 /* ---------- Einstellungen ---------- */
 let settingsFile = null, S = null;
