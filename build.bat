@@ -22,11 +22,29 @@ echo   Node.js %NODEV% / npm %NPMV% gefunden.
 echo.
 if not exist "tools" mkdir "tools"
 
+rem Virenscanner oder Firmen-Proxy pruefen HTTPS mit eigenem Zertifikat
+rem ("self-signed certificate in certificate chain"): Node soll wie der
+rem Browser den Zertifikaten von Windows vertrauen.
+set "NODE_OPTIONS=--use-system-ca"
+node -e "" >nul 2>nul
+if errorlevel 1 set "NODE_OPTIONS="
+
 rem ===============================================================
 echo   [1/5] Lade Electron und Build-Werkzeuge ...
 echo         (einmalig, dauert je nach Internet 1-5 Minuten)
-call npm install --no-fund --no-audit --loglevel=error --ignore-scripts=false
+rem Ohne Installations-Skripte: deren Downloads uebernimmt build.bat selbst
+call npm install --no-fund --no-audit --loglevel=error --ignore-scripts
 if errorlevel 1 goto :fail
+if exist "node_modules\electron\dist\electron.exe" goto :elok
+echo         Lade Electron ...
+node "node_modules\electron\install.js" >nul 2>nul
+if exist "node_modules\electron\dist\electron.exe" goto :elok
+call :electron
+if exist "node_modules\electron\dist\electron.exe" goto :elok
+echo   [FEHLER] Electron konnte nicht geladen werden.
+goto :fail
+:elok
+echo         Electron bereit.
 
 rem ===============================================================
 echo.
@@ -35,7 +53,7 @@ rem aeltere Version dieses Projekts hatte FFmpeg im Ordner "ffmpeg"
 if exist "ffmpeg\ffmpeg.exe" if not exist "tools\ffmpeg.exe" copy /y "ffmpeg\ffmpeg.exe" "tools\ffmpeg.exe" >nul
 if exist "ffmpeg\ffprobe.exe" if not exist "tools\ffprobe.exe" copy /y "ffmpeg\ffprobe.exe" "tools\ffprobe.exe" >nul
 if not exist "tools\ffmpeg.exe" (
-  if not exist "node_modules\ffmpeg-static\ffmpeg.exe" if exist "node_modules\ffmpeg-static\install.js" node "node_modules\ffmpeg-static\install.js"
+  if not exist "node_modules\ffmpeg-static\ffmpeg.exe" if exist "node_modules\ffmpeg-static\install.js" node "node_modules\ffmpeg-static\install.js" >nul 2>nul
   if exist "node_modules\ffmpeg-static\ffmpeg.exe" copy /y "node_modules\ffmpeg-static\ffmpeg.exe" "tools\ffmpeg.exe" >nul
 )
 if not exist "tools\ffprobe.exe" (
@@ -90,11 +108,11 @@ rem ===============================================================
 echo.
 echo   [5/5] Baue Installer und portable EXE ...
 set CSC_IDENTITY_AUTO_DISCOVERY=false
-call npx --no-install electron-builder --win --publish never
+call npx --no-install electron-builder --win --publish never -c.electronDist=node_modules/electron/dist
 if errorlevel 1 (
   echo.
   echo   Erster Versuch fehlgeschlagen - versuche es ohne EXE-Bearbeitung erneut ...
-  call npx --no-install electron-builder --win --publish never -c.win.signAndEditExecutable=false
+  call npx --no-install electron-builder --win --publish never -c.electronDist=node_modules/electron/dist -c.win.signAndEditExecutable=false
   if errorlevel 1 goto :fail
 )
 
@@ -125,6 +143,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "Get-ChildItem $d -Recurse -Include ('%~2' -split ',') | Copy-Item -Destination 'tools' -Force;" ^
   "Write-Host '        OK' } catch { Write-Host ('        fehlgeschlagen: ' + $_.Exception.Message) }" ^
   "finally { Remove-Item $z,$d -Recurse -Force -ErrorAction SilentlyContinue }"
+exit /b 0
+
+rem  :electron  -  Electron direkt von GitHub laden (wenn Node nicht darf)
+:electron
+set "EV="
+for /f "delims=" %%v in ('node -p "require('./node_modules/electron/package.json').version"') do set "EV=%%v"
+if not defined EV exit /b 0
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue';" ^
+  "[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;" ^
+  "$z=Join-Path $env:TEMP ('lumen-electron-'+[guid]::NewGuid()+'.zip');" ^
+  "try { Write-Host '        Lade Electron %EV% direkt von GitHub';" ^
+  "Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/electron/electron/releases/download/v%EV%/electron-v%EV%-win32-x64.zip' -OutFile $z;" ^
+  "Expand-Archive -Path $z -DestinationPath 'node_modules\electron\dist' -Force;" ^
+  "Set-Content -Path 'node_modules\electron\path.txt' -Value 'electron.exe' -NoNewline;" ^
+  "Write-Host '        OK' } catch { Write-Host ('        fehlgeschlagen: ' + $_.Exception.Message) }" ^
+  "finally { Remove-Item $z -Force -ErrorAction SilentlyContinue }"
 exit /b 0
 
 rem  :file URL ZIEL  -  einzelne Datei laden

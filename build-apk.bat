@@ -70,6 +70,11 @@ if not exist "%SDK%\licenses" mkdir "%SDK%\licenses"
 > "%T%\yes.txt" (for /l %%i in (1,1,50) do @echo y)
 call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" --licenses < "%T%\yes.txt" >nul 2>nul
 call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" "platform-tools" "platforms;android-35" "build-tools;34.0.0" < "%T%\yes.txt"
+if exist "%SDK%\platforms\android-35\android.jar" goto :sdkok
+rem Virenscanner/Firmen-Proxy mit eigenem Zertifikat: Java den Windows-Zertifikaten vertrauen lassen
+echo         Zweiter Versuch mit den Zertifikaten von Windows ...
+set "JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStoreType=Windows-ROOT"
+call "%SDK%\cmdline-tools\latest\bin\sdkmanager.bat" --sdk_root="%SDK%" "platform-tools" "platforms;android-35" "build-tools;34.0.0" < "%T%\yes.txt"
 if not exist "%SDK%\platforms\android-35\android.jar" ( echo   [FEHLER] Android-Plattform konnte nicht geladen werden. & goto :fail )
 :sdkok
 set "ANDROID_HOME=%SDK%"
@@ -94,7 +99,15 @@ echo   [5/5] Handy-App bauen (beim ersten Mal 5-15 Minuten) ...
 node android\prepare-assets.js
 if errorlevel 1 goto :fail
 call "%T%\gradle-%GV%\bin\gradle.bat" -p android assembleRelease --no-daemon
+if not errorlevel 1 goto :built
+if defined JAVA_TOOL_OPTIONS goto :fail
+rem Haeufigster Grund: Virenscanner/Firmen-Proxy mit eigenem Zertifikat ("PKIX path building failed")
+echo.
+echo         Zweiter Versuch mit den Zertifikaten von Windows ...
+set "JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStoreType=Windows-ROOT"
+call "%T%\gradle-%GV%\bin\gradle.bat" -p android assembleRelease --no-daemon
 if errorlevel 1 goto :fail
+:built
 
 if not exist "dist-android" mkdir "dist-android"
 del /q "dist-android\*.apk" 2>nul
@@ -130,7 +143,7 @@ exit /b 0
 :get
 echo         Lade %~nx2 ...
 if exist "%~2" del "%~2"
-curl.exe -L --fail --silent --show-error -o "%~2" "%~1" 2>nul
+curl.exe -L --fail --silent --show-error --ssl-revoke-best-effort -o "%~2" "%~1" 2>nul
 if exist "%~2" exit /b 0
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$ProgressPreference='SilentlyContinue';[Net.ServicePointManager]::SecurityProtocol='Tls12';Invoke-WebRequest -UseBasicParsing -Uri '%~1' -OutFile '%~2'"
 if exist "%~2" exit /b 0
@@ -155,6 +168,7 @@ echo.
 echo   [FEHLER] Der Build ist nicht durchgelaufen.
 echo   Bitte die roten Meldungen oben kopieren und mir schicken.
 echo   Tipp: Ordner "tools\android" loeschen und neu starten hilft bei
-echo   abgebrochenen Downloads.
+echo   abgebrochenen Downloads. Blockiert ein Virenscanner (z. B. Avast,
+echo   Kaspersky, ESET) Downloads, dessen HTTPS-Pruefung kurz ausschalten.
 if not defined CI pause
 exit /b 1
