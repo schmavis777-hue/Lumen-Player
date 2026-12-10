@@ -1,6 +1,10 @@
 package app.lumen.player
 
+import android.content.ContentUris
 import android.content.Context
+import android.graphics.Bitmap
+import android.provider.MediaStore
+import android.util.Size
 import android.net.Uri
 import android.provider.OpenableColumns
 import org.json.JSONArray
@@ -34,6 +38,7 @@ import kotlin.concurrent.thread
  *   /thumb/<t>  Vorschaubilder für die Zeitleiste, /cover/<t> eingebettete Cover
  *   /p/<t>      YouTube-Daten in Stücken von höchstens 10 MB (YouTube blockt grössere)
  *   /y/<t>      YouTube-Bild und -Ton, von FFmpeg ohne Neukodierung zusammengesetzt
+ *   /art/<id>   Album-Cover aus dem Android-Medienspeicher (Bibliothek, Sperrbildschirm)
  * FFmpeg stammt aus youtubedl-android (dasselbe Programm, das auch die Downloads zusammensetzt).
  */
 class MediaEngine(private val ctx: Context, private val log: (String) -> Unit) {
@@ -425,6 +430,7 @@ class MediaEngine(private val ctx: Context, private val log: (String) -> Unit) {
                     "s" -> files[t]?.let { serveStream(t, it, req, out) } ?: notFound(out)
                     "thumb" -> files[t]?.let { serveImage(t, req, out, false) } ?: notFound(out)
                     "cover" -> files[t]?.let { serveImage(t, req, out, true) } ?: notFound(out)
+                    "art" -> serveArt(t.toLongOrNull() ?: -1L, req.query["s"]?.toIntOrNull() ?: 320, out)
                     else -> notFound(out)
                 }
                 out.flush()
@@ -606,6 +612,31 @@ class MediaEngine(private val ctx: Context, private val log: (String) -> Unit) {
             "-c:v", "mjpeg", "-q:v", "4", "-f", "image2pipe", "pipe:1")
         pipe(args, "image/jpeg", out, if (cover) "cover" else "thumb", if (cover) "max-age=3600" else "no-store", single = !cover)
     }
+
+    /* ------------------------------------------------------------------ Album-Cover */
+
+    private val noArt = ConcurrentHashMap<Long, Boolean>()
+
+    /** Album-Cover als JPEG (Android erzeugt es aus dem eingebetteten Bild oder cover.jpg). */
+    fun albumArt(albumId: Long, size: Int): ByteArray? {
+        if (albumId < 0 || noArt.containsKey(albumId)) return null
+        return try {
+            val bmp = ctx.contentResolver.loadThumbnail(
+                ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, albumId), Size(size, size), null)
+            val bo = ByteArrayOutputStream()
+            bmp.compress(Bitmap.CompressFormat.JPEG, 86, bo)
+            bmp.recycle()
+            bo.toByteArray()
+        } catch (e: Throwable) { noArt[albumId] = true; null }
+    }
+
+    private fun serveArt(albumId: Long, size: Int, out: OutputStream) {
+        val b = albumArt(albumId, size.coerceIn(64, 1024)) ?: return notFound(out)
+        head(out, "200 OK", mapOf("Content-Type" to "image/jpeg", "Content-Length" to b.size.toString(), "Cache-Control" to "max-age=86400"))
+        out.write(b)
+    }
+
+    fun artUrl(albumId: Long) = "${base()}/art/$albumId"
 
     /* ------------------------------------------------------------------ YouTube-Zwischenserver */
 

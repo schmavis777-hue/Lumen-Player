@@ -92,6 +92,16 @@ class MainActivity : ComponentActivity() {
         val id = pickId
         io.execute { reply(id, if (uri == null) JSONArray() else walkTree(uri)) }
     }
+    // Bibliothek: Leserecht für Musik (Android 13+: READ_MEDIA_AUDIO)
+    private var libId = 0
+    private val audioPerm = if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.READ_MEDIA_AUDIO else android.Manifest.permission.READ_EXTERNAL_STORAGE
+    private val askAudio = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        val id = libId
+        io.execute { reply(id, if (ok) libraryJson() else JSONObject().put("denied", true)) }
+    }
+    private fun hasAudio() = checkSelfPermission(audioPerm) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    private fun libraryJson() = JSONObject().put("songs", Library.songs(this)).put("art", engine.artUrl(0).removeSuffix("/0") + "/")
+
     private val pickSub = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val id = pickId
         io.execute { reply(id, if (uri == null) null else readSubtitle(uri)) }
@@ -154,6 +164,9 @@ class MainActivity : ComponentActivity() {
             }
         })
 
+        // Tasten vom Sperrbildschirm, aus der Benachrichtigung und von Kopfhörern
+        PlaybackService.listener = { action, pos -> evt("media-key", JSONObject().put("action", action).put("pos", pos / 1000.0)) }
+
         handleIntent(intent)
         web.loadUrl("file:///android_asset/app/index.html")
         log("[start] Lumen Android " + versionName())
@@ -165,6 +178,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        PlaybackService.listener = null
+        PlaybackService.stop()
         engine.stop()
         web.destroy()
         super.onDestroy()
@@ -253,6 +268,8 @@ class MainActivity : ComponentActivity() {
         "pickFiles" -> { pickId = id; main.post { pickFiles.launch(arrayOf("*/*")) }; DEFER }
         "pickFolder" -> { pickId = id; main.post { pickFolder.launch(null) }; DEFER }
         "pickSub" -> { pickId = id; main.post { pickSub.launch(arrayOf("*/*")) }; DEFER }
+        "library" -> if (hasAudio()) libraryJson() else if (a.optBoolean(0)) { libId = id; main.post { askAudio.launch(audioPerm) }; DEFER } else JSONObject().put("denied", true)
+        "defaultApps" -> { main.post { try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } catch (e: Throwable) { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) } }; true }
         "expand" -> expand(a.optJSONArray(0) ?: JSONArray())
         "prepare" -> { ytInit.await(90, TimeUnit.SECONDS); engine.prepare(a.optString(0)) }
         "extractSub" -> { ytInit.await(90, TimeUnit.SECONDS); engine.extractSub(a.optString(0), a.optInt(1)) }
@@ -295,6 +312,8 @@ class MainActivity : ComponentActivity() {
             "fullscreen" -> setFullscreen(o.optBoolean("on"))
             "pip" -> enterPip()
             "theme" -> setTheme(o.optString("color", "#09090b"))
+            "session" -> PlaybackService.update(applicationContext, o)
+            "sessionStop" -> PlaybackService.stop()
             "keepOn" -> {
                 playingVideo = o.optBoolean("on")
                 if (o.optBoolean("on")) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

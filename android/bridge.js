@@ -162,6 +162,12 @@
     pip: () => pl('pip', dims()),
     theme: c => pl('theme', { color: c }),
     onShare: cb => on('share-url', cb),
-    onPip: cb => on('pip', cb)
+    onPip: cb => on('pip', cb),
+    // Bibliothek, Sperrbildschirm, Standard-App (nur Handy)
+    library: ask => call('library', !!ask),
+    defaultApps: () => call('defaultApps'),
+    session: st => pl('session', st),
+    sessionStop: () => pl('sessionStop'),
+    onMediaKey: cb => on('media-key', cb)
   };
 })();
