@@ -70,7 +70,7 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
 <header class="nav">
   <div class="wrap">
     <a class="logo" href="#top"><img src="assets/icon.png" alt="">Lumen <span style="color:var(--mute);font-weight:600">Player</span></a>
-    <nav class="links" aria-label="Navigation"><a href="#features" data-t="nav1">Funktionen</a><a href="#youtube">YouTube</a><a href="#screens" data-t="nav3">Screenshots</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
+    <nav class="links" aria-label="Navigation"><a href="#features" data-t="nav1">Funktionen</a><a href="#youtube">YouTube</a><a href="#screens" data-t="nav3">Screenshots</a><a href="android/" data-t="navA">Handy</a><a href="#download">Download</a><a href="#faq">FAQ</a></nav>
     <div class="lsw" role="group" aria-label="Sprache / Language"><button data-l="de" class="on">DE</button><button data-l="en">EN</button></div>
     <a class="repo" href="https://github.com/schmavis777-hue/Lumen-Player" target="_blank" rel="noopener"><svg class="i"><use href="#gh"/></svg><span>Repository</span></a>
   </div>
@@ -90,12 +90,12 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
 </style>
 <section class="hero" id="top">
   <div class="wrap">
-    <span class="eyebrow"><b>1.5</b><span data-t="eyebrow">Neu: Lumen fürs Handy – dieselbe App als Android-APK</span></span>
+    <span class="eyebrow"><b>1.6</b><span data-t="eyebrow">Neu: Shuffle wie bei Spotify – und am Handy Bibliothek, Playlists und Sperrbildschirm</span></span>
     <h1 data-t="h1" data-html>Jedes Format. Jedes Video. <em>Ein Player.</em></h1>
     <p class="lead" data-t="lead">Lumen spielt praktisch alles ab, was auf deiner Festplatte liegt, zeigt YouTube direkt im Player und lädt Videos, Musik und ganze Playlists in die richtigen Ordner. Kostenlos und Open Source.</p>
     <div class="cta">
       <a class="btn pri" href="https://github.com/schmavis777-hue/Lumen-Player/releases/latest" target="_blank" rel="noopener"><svg class="i"><use href="#win"/></svg><span data-t="ctaDl">Für Windows herunterladen</span></a>
-      <a class="btn" href="https://github.com/schmavis777-hue/Lumen-Player/releases/latest" target="_blank" rel="noopener"><svg class="i"><use href="#phone"/></svg><span data-t="ctaAnd">Für Android (APK)</span></a>
+      <a class="btn" href="android/"><svg class="i"><use href="#phone"/></svg><span data-t="ctaAnd">Für Android (APK)</span></a>
       <a class="btn" href="https://github.com/schmavis777-hue/Lumen-Player" target="_blank" rel="noopener"><svg class="i"><use href="#gh"/></svg><span data-t="ctaGh">Quellcode auf GitHub</span></a>
     </div>
     <p class="meta"><span data-t="meta1">Windows 10/11 und Android 10+</span> · <span data-t="meta2">Installer oder portable EXE</span> · <span data-t="meta3">MIT-Lizenz</span></p>
@@ -193,7 +193,7 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
     <p class="lead" data-t="fL">Drei Werkzeuge in einem Fenster: ein Player für deine Dateien, YouTube ohne Browser und ein Downloader, der aufräumt.</p>
     <div class="feat">
       <article class="card"><div class="ic"><svg class="i"><use href="#film"/></svg></div><h3 data-t="c1h">Lokale Wiedergabe</h3><p data-t="c1p">Was Windows kann, läuft über die Grafikkarte. Alles andere wandelt das eingebaute FFmpeg live um.</p>
-        <ul><li data-t="c1a">AVI, DivX, WMV, MPEG-2, VOB, FLV, ProRes, HEVC, AV1</li><li data-t="c1b">AC-3, DTS, TrueHD, WMA, APE, FLAC – mit Spulen</li><li data-t="c1c">Mehrere Tonspuren, Blu-ray- und DVD-Untertitel</li><li data-t="c1d">10-Band-Equalizer, Nachtmodus, bis 200 % Lautstärke</li><li data-t="c1f">DVD einlegen – der Hauptfilm startet automatisch</li><li data-t="c1e">Weiterschauen, wo du aufgehört hast</li></ul></article>
+        <ul><li data-t="c1a">AVI, DivX, WMV, MPEG-2, VOB, FLV, ProRes, HEVC, AV1</li><li data-t="c1b">AC-3, DTS, TrueHD, WMA, APE, FLAC – mit Spulen</li><li data-t="c1c">Mehrere Tonspuren, Blu-ray- und DVD-Untertitel</li><li data-t="c1d">10-Band-Equalizer, Nachtmodus, bis 200 % Lautstärke</li><li data-t="c1f">DVD einlegen – der Hauptfilm startet automatisch</li><li data-t="c1e">Weiterschauen, wo du aufgehört hast</li><li data-t="c1g">Shuffle wie bei Spotify: jeder Titel einmal, „Zurück“ geht zurück</li></ul></article>
       <article class="card" id="youtube"><div class="ic"><svg class="i"><use href="#yt"/></svg></div><h3 data-t="c2h">YouTube im Player</h3><p data-t="c2p">Suchen, Kanäle erkunden, Playlists öffnen – und alles läuft in Lumen, nicht im Browser.</p>
         <ul><li data-t="c2a">Kanalseiten mit Videos, Shorts, Live und Playlists</li><li data-t="c2b">Bis 4K, Kapitel auf der Zeitleiste, Untertitel</li><li data-t="c2c">Equalizer und Bildregler auch für YouTube</li><li data-t="c2d">Mini-Player, während du weitersuchst</li><li data-t="c2e">Gemischte Warteschlange: YouTube und eigene Dateien</li></ul></article>
       <article class="card"><div class="ic"><svg class="i"><use href="#dl"/></svg></div><h3 data-t="c3h">Downloads, die aufräumen</h3><p data-t="c3p">Ein Klick – und die Datei liegt im richtigen Ordner, mit Cover, Titel und Kapiteln.</p>
@@ -230,6 +230,46 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
       </div>
       <div class="ar"><svg class="i"><use href="#arr"/></svg></div>
       <div class="node out"><img src="assets/icon.png" alt=""><b>Lumen</b><small data-t="n4s">läuft – mit Spulen, Untertiteln und Equalizer</small></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.mob{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.mob .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:900px){.mob .wrap{grid-template-columns:minmax(0,1fr)}}
+.mob ul{list-style:none;margin:24px 0 28px;padding:0;display:grid;gap:12px}
+.mob li{display:flex;gap:12px;font-size:16px;line-height:1.45}
+.mob li b{display:block}
+.mob li small{color:var(--mute);font-size:14.5px}
+.mob li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);margin-top:8px;flex:none}
+.mob .cta{justify-content:flex-start;margin:0}
+.mphones{display:flex;justify-content:center;gap:16px;align-items:flex-end}
+.mphones .ph{width:clamp(150px,16vw,210px);aspect-ratio:392/852;border-radius:30px;background:#050506;border:1px solid #2c2c33;padding:7px;box-shadow:0 30px 70px -26px rgba(0,0,0,.9)}
+.mphones .ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:24px;display:block}
+.mphones .ph:nth-child(2){transform:translateY(-28px)}
+@media(max-width:520px){.mphones .ph:nth-child(3){display:none}}
+</style>
+<section class="band mob" id="handy">
+  <div class="wrap">
+    <div>
+      <h2 data-t="mH">Lumen fürs Handy</h2>
+      <p class="lead" data-t="mL">Dieselbe App für Android – plus alles, was ein Musikplayer am Handy braucht.</p>
+      <ul>
+        <li><span><b data-t="m1">Bibliothek wie Samsung Music</b><small data-t="m1s">Titel, Alben, Interpreten und Ordner mit Covern</small></span></li>
+        <li><span><b data-t="m2">Playlists und Warteschlange</b><small data-t="m2s">Erstellen, speichern, per Finger sortieren, „Als Nächstes abspielen“</small></span></li>
+        <li><span><b data-t="m3">Sperrbildschirm und Kopfhörertasten</b><small data-t="m3s">Musik läuft im Hintergrund weiter</small></span></li>
+        <li><span><b data-t="m4">Als Standard-App für Videos und Musik</b><small data-t="m4s">Jedes Format, YouTube und Downloads inklusive</small></span></li>
+      </ul>
+      <div class="cta">
+        <a class="btn pri" href="https://github.com/schmavis777-hue/Lumen-Player/releases/latest/download/Lumen-Player-arm64-v8a.apk"><svg class="i"><use href="#dl"/></svg><span data-t="mApk">APK herunterladen</span></a>
+        <a class="btn" href="android/"><svg class="i"><use href="#phone"/></svg><span data-t="mMore">Mehr zur Handy-App</span></a>
+      </div>
+    </div>
+    <div class="mphones" aria-hidden="true">
+      <div class="ph"><img src="assets/android-album.jpg" alt="" loading="lazy"></div>
+      <div class="ph"><img src="assets/android-bibliothek.jpg" alt="" loading="lazy"></div>
+      <div class="ph"><img src="assets/android-playlist.jpg" alt="" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -306,7 +346,7 @@ h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin
       <details><summary data-t="q1">Kostet Lumen etwas?</summary><p data-t="a1">Nein. Lumen ist kostenlos und Open Source unter der MIT-Lizenz. Der komplette Quellcode liegt auf GitHub.</p></details>
       <details><summary data-t="q2">Braucht Lumen Internet?</summary><p data-t="a2">Für deine eigenen Dateien nicht – die Wiedergabe läuft komplett offline, nichts verlässt deinen Computer. Nur YouTube und Downloads brauchen natürlich eine Verbindung.</p></details>
       <details><summary data-t="q3">Welche Formate spielt Lumen ab?</summary><p data-t="a3">Praktisch alle: MP4, MKV, AVI, WMV, MOV, FLV, WebM, MPG, TS, VOB mit H.264, HEVC, AV1, VP9, MPEG-2/4, DivX und mehr, dazu MP3, FLAC, WAV, AAC, WMA, APE, Opus, AC-3, DTS und TrueHD. Untertitel als SRT, VTT, ASS sowie eingebettete Blu-ray- und DVD-Untertitel.</p></details>
-      <details><summary data-t="q8">Gibt es Lumen fürs Handy?</summary><p data-t="a8">Ja, als Android-App ab Android 10 – mit derselben Oberfläche, YouTube, Kanälen, Playlists und Downloads. Abgespielt wird mit Lumens eigener Engine wie am PC – mit Equalizer, Bildreglern und eingebautem FFmpeg für praktisch jedes Format. Downloads landen in Movies/Lumen Player und Music/Lumen Player. Die APK findest du unter Releases; du kannst sie auch selbst auf GitHub bauen lassen (Actions → Android-Build). Beim ersten Installieren erlaubst du einmal die Installation aus dieser Quelle.</p></details>
+      <details><summary data-t="q8">Gibt es Lumen fürs Handy?</summary><p data-t="a8">Ja, als Android-App ab Android 10 – mit derselben Oberfläche, YouTube und Downloads, dazu eine Musik-Bibliothek wie bei Samsung Music, eigene Playlists und Steuerung auf dem Sperrbildschirm. Alles zur Handy-App und die APK findest du auf der <a href="android/">Handy-Seite</a>.</p></details>
       <details><summary data-t="q7">Spielt Lumen DVDs ab?</summary><p data-t="a7">Ja. Legst du eine DVD ein, erkennt Lumen sie sofort, findet den Hauptfilm, wählt die Tonspur in deiner Sprache und startet die Wiedergabe – entflackert und im richtigen 16:9-Format. Gekaufte Film-DVDs und Blu-rays sind aber meist kopiergeschützt (CSS/AACS). Lumen erkennt das und sagt es dir klar, umgeht den Kopierschutz jedoch nicht. Selbst gebrannte DVDs und eigene Aufnahmen laufen problemlos.</p></details>
       <details><summary data-t="q4">Warum warnt Windows beim ersten Start?</summary><p data-t="a4">Die EXE ist nicht mit einem kostenpflichtigen Code-Zertifikat signiert. Klicke auf „Weitere Informationen“ und „Trotzdem ausführen“. Wer sichergehen will, baut Lumen mit build.bat selbst aus dem Quellcode.</p></details>
       <details><summary data-t="q5">YouTube lädt nicht – was tun?</summary><p data-t="a5">In Lumen unter Downloads auf „Verbindung testen“ klicken: Der Test zeigt Schritt für Schritt, wo es hakt. Meist hilft „Jetzt aktualisieren“, weil sich YouTube oft ändert. Lumen aktualisiert yt-dlp sonst alle paar Tage automatisch.</p></details>
@@ -339,7 +379,8 @@ footer .repo{color:var(--ink)}
 const T={
 de:{title:'Lumen Player – Jedes Format. Jedes Video.',desc:'Kostenloser Mediaplayer für Windows: spielt praktisch jedes Format, zeigt YouTube direkt im Player und lädt Videos, Musik und Playlists herunter. Open Source.'},
 en:{title:'Lumen Player – Every format. Every video.',desc:'Free media player for Windows: plays practically any format, streams YouTube inside the player and downloads videos, music and playlists. Open source.',
-nav1:'Features',nav3:'Screenshots',eyebrow:'New: Lumen for your phone – the same app as an Android APK',
+nav1:'Features',nav3:'Screenshots',navA:'Phone',eyebrow:'New: Spotify-style shuffle – and on your phone a library, playlists and lock-screen controls',c1g:'Spotify-style shuffle: every track once, “Previous” goes back',
+mH:'Lumen for your phone',mL:'The same app for Android – plus everything a music player on your phone needs.',m1:'A library like Samsung Music',m1s:'Songs, albums, artists and folders with covers',m2:'Playlists and queue',m2s:'Create, save, sort with your finger, “Play next”',m3:'Lock screen and headphone buttons',m3s:'Music keeps playing in the background',m4:'Default app for videos and music',m4s:'Every format, YouTube and downloads included',mApk:'Download APK',mMore:'More about the phone app',
 h1:'Every format. Every video. <em>One player.</em>',
 lead:'Lumen plays practically everything on your drive, streams YouTube right inside the player and saves videos, music and whole playlists into the right folders. Free and open source.',
 ctaDl:'Download for Windows',ctaAnd:'For Android (APK)',ctaGh:'Source code on GitHub',meta1:'Windows 10/11 and Android 10+',meta2:'Installer or portable EXE',meta3:'MIT license',
@@ -363,7 +404,7 @@ ctaRel:'Go to releases',ctaRepo:'Open repository',qH:'Frequently asked questions
 q1:'Does Lumen cost anything?',a1:'No. Lumen is free and open source under the MIT license. The full source code is on GitHub.',
 q2:'Does Lumen need the internet?',a2:'Not for your own files – playback runs completely offline and nothing leaves your computer. Only YouTube and downloads need a connection, of course.',
 q3:'Which formats does Lumen play?',a3:'Practically all of them: MP4, MKV, AVI, WMV, MOV, FLV, WebM, MPG, TS, VOB with H.264, HEVC, AV1, VP9, MPEG-2/4, DivX and more, plus MP3, FLAC, WAV, AAC, WMA, APE, Opus, AC-3, DTS and TrueHD. Subtitles as SRT, VTT, ASS and embedded Blu-ray and DVD subtitles.',
-q8:'Is there a phone version?',a8:'Yes, an Android app for Android 10 and later – same interface, YouTube, channels, playlists and downloads. Playback uses Lumen’s own engine, just like on the PC – with equalizer, picture controls and built-in FFmpeg for practically any format. Downloads go to Movies/Lumen Player and Music/Lumen Player. Get the APK under Releases, or let GitHub build it for you (Actions → Android-Build). On first install, allow installs from that source once.',q7:'Does Lumen play DVDs?',a7:'Yes. Insert a DVD and Lumen detects it right away, finds the main feature, picks the audio track in your language and starts playback – deinterlaced and in proper 16:9. Store-bought movie DVDs and Blu-rays are usually copy-protected (CSS/AACS), though. Lumen detects this and tells you clearly, but it does not circumvent copy protection. Self-burned DVDs and your own recordings play just fine.',q4:'Why does Windows warn me on first launch?',a4:'The EXE isn’t signed with a paid code-signing certificate. Click “More info” and “Run anyway”. If you want to be sure, build Lumen yourself from source with build.bat.',
+q8:'Is there a phone version?',a8:'Yes, an Android app for Android 10 and later – same interface, YouTube and downloads, plus a music library like Samsung Music, your own playlists and lock-screen controls. Everything about the phone app and the APK is on the <a href="android/">phone page</a>.',q7:'Does Lumen play DVDs?',a7:'Yes. Insert a DVD and Lumen detects it right away, finds the main feature, picks the audio track in your language and starts playback – deinterlaced and in proper 16:9. Store-bought movie DVDs and Blu-rays are usually copy-protected (CSS/AACS), though. Lumen detects this and tells you clearly, but it does not circumvent copy protection. Self-burned DVDs and your own recordings play just fine.',q4:'Why does Windows warn me on first launch?',a4:'The EXE isn’t signed with a paid code-signing certificate. Click “More info” and “Run anyway”. If you want to be sure, build Lumen yourself from source with build.bat.',
 q5:'YouTube won’t load – what now?',a5:'In Lumen, go to Downloads and click “Test connection”: it shows step by step where things go wrong. “Update now” usually helps, since YouTube changes often. Otherwise Lumen updates yt-dlp automatically every few days.',
 q6:'Am I allowed to download YouTube videos?',a6:'Only download what you’re allowed to: your own videos, freely licensed content or content you have the creator’s permission for. Respect YouTube’s terms of service.',
 foot:'Open source under the MIT license. Includes FFmpeg (GPL), yt-dlp (Unlicense) and Deno (MIT).',issues:'Report a bug'}

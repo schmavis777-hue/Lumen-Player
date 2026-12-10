@@ -13,7 +13,8 @@ Ein Mediaplayer für Windows und Android, der praktisch jedes Video- und Audiofo
 - Mehrere Tonspuren, eingebettete Untertitel (SRT, ASS, Blu-ray-PGS, DVD-VobSub) und externe SRT/VTT/ASS-Dateien
 - 10-Band-Equalizer mit Voreinstellungen, Vorverstärker, Balance, Nachtmodus, Lautstärke bis 200 %
 - Bildregler, Zoom, Drehen, Spiegeln, A-B-Schleife, Einzelbild, Tempo 0,25×–4×, Standbilder, Bild-im-Bild
-- Playlist mit Suche, Sortieren per Ziehen, Zufall, Wiederholen und „Weiterschauen, wo du aufgehört hast“
+- Playlist mit Suche, Sortieren per Ziehen, Wiederholen und „Weiterschauen, wo du aufgehört hast“
+- Shuffle wie bei Spotify: gemischte Reihenfolge ohne Wiederholungen, „Zurück“ springt zum vorherigen Zufallstitel, „Alle wiederholen“ mischt neu (Tasten **Z** und **R**)
 - Bei Musik: Visualisierung mit Cover
 
 **DVDs und Discs**
@@ -45,13 +46,23 @@ Ein Mediaplayer für Windows und Android, der praktisch jedes Video- und Audiofo
 
 Lumen gibt es auch als Android-App, mit derselben Oberfläche und denselben Funktionen: Wiedergabe über Lumens eigene Engine wie am PC (Equalizer, Nachtmodus, Bildregler, Untertitel; was Android nicht selbst kann, wandelt FFmpeg in Echtzeit um), YouTube mit Kanälen und Playlists, Downloads direkt in **Movies/Lumen Player** und **Music/Lumen Player**, Bild-im-Bild und „Teilen“ aus der YouTube-App.
 
+Nur am Handy, wie bei Samsung Music:
+
+- **Bibliothek** mit Titeln, Alben, Interpreten und Ordnern (mit Covern, Suche, Sortierung)
+- **Playlists** erstellen, umbenennen, per Finger sortieren, löschen; Warteschlange als Playlist speichern
+- **Warteschlange** am Griff verschieben, „Als Nächstes abspielen“ und „Zur Warteschlange hinzufügen“ aus jedem Album
+- **Sperrbildschirm und Benachrichtigung** mit Cover, Zeitleiste und Tasten; Musik läuft im Hintergrund weiter, Kopfhörer- und Bluetooth-Tasten funktionieren
+- **Standard-App** für Videos und Musik: Datei öffnen, „Lumen Player“ und „Immer“ wählen
+
+**APK herunterladen:** [Releases](https://github.com/schmavis777-hue/Lumen-Player/releases/latest) → `Lumen-Player-arm64-v8a.apk`. Eigene Projektseite fürs Handy: [`website/android/`](website/android/).
+
 **APK am PC bauen:** Doppelklick auf `build-apk.bat` – lädt Java, Android-Werkzeuge und Gradle beim ersten Mal selbst, danach liegt `Lumen-Player-arm64-v8a.apk` im Ordner `dist-android`.
 
 **Oder auf GitHub bauen lassen:** auf GitHub **Actions → Android-Build → Run workflow**, nach etwa 10 Minuten unter **Artifacts** die Datei `Lumen-Player-Android` laden, auf dem Handy `Lumen-Player-arm64-v8a.apk` öffnen und installieren. Mehr dazu in [`android/README.md`](android/README.md).
 
 ## Herunterladen
 
-Fertige Versionen – Windows-Installer, portable EXE und Android-APK – erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.5.1` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
+Fertige Versionen – Windows-Installer, portable EXE und Android-APK – erscheinen unter [**Releases**](../../releases), sobald ein Versions-Tag wie `v1.6.0` gepusht wird. Jeder manuelle Lauf des Workflows „Windows-Build“ legt die EXE-Dateien ausserdem als Artefakt ab.
 
 ## Selbst bauen (Windows)
 
@@ -70,7 +81,7 @@ Lokale Dateien spielt Lumen komplett offline ab. Für YouTube braucht es natürl
 
 ## Projektseite (Netlify)
 
-Die Projektseite liegt in [`website/`](website/) – eine eigenständige HTML-Seite, unabhängig vom Player, auf Deutsch und Englisch (Umschalter oben rechts, Sprache des Browsers wird erkannt, `?lang=en` erzwingt Englisch).
+Die Projektseite liegt in [`website/`](website/) – eine eigenständige HTML-Seite, unabhängig vom Player, auf Deutsch und Englisch, dazu eine eigene Seite für die Handy-App unter `website/android/` (auf Netlify: `/android/`) (Umschalter oben rechts, Sprache des Browsers wird erkannt, `?lang=en` erzwingt Englisch).
 
 Auf Netlify: **Add new site → Import from Git → dieses Repository**. Die [`netlify.toml`](netlify.toml) stellt alles ein (Veröffentlichungsordner `website`, kein Build-Befehl). Alternativ den Ordner `website` per Drag & Drop auf [app.netlify.com/drop](https://app.netlify.com/drop) ziehen.
 

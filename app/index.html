@@ -1127,7 +1127,7 @@ function startNative(it,r){
   if(r.title)$('#aT').textContent=r.title;
   $('#aM').textContent=[r.artist,r.album].filter(Boolean).join(' · ')||(it.ext+' · '+fsize(it.size));
   mediaMeta(r.title||it.name,r.artist||'');
-  if(r.cover){coverImg=new Image();coverImg.crossOrigin='anonymous';coverImg.src=r.cover}
+  const cv=r.cover||(it.art&&!it.yt?it.art:'');if(cv){coverImg=new Image();coverImg.crossOrigin='anonymous';coverImg.src=cv}
   const da=r.audio.findIndex(a=>a.def);if(da>0)aIdx=da;
   fillTracks();
   const t=resumePos(it,r.duration);if(t)osd('Fortgesetzt bei '+fmt(t));

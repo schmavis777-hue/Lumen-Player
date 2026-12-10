@@ -41,7 +41,12 @@ Dann den Ordner `android/` in Android Studio öffnen und **Build › Build APK(s
 | Standbild | ja, in **Pictures/Lumen Player** |
 | Bild-im-Bild | ja – auch automatisch beim Verlassen der App |
 | „Teilen“ aus der YouTube-App | ja: Teilen → Lumen öffnet das Video |
-| „Öffnen mit“ aus Dateien-App | ja |
+| „Öffnen mit“ aus Dateien-App | ja – Lumen lässt sich als **Standard-App** für Videos und Musik wählen („Immer“) |
+| Shuffle | wie bei Spotify: jeder Titel einmal, „Zurück“ geht zurück |
+| **Bibliothek** (nur Handy) | Titel, Alben, Interpreten, Ordner aus dem Handy-Speicher, mit Covern, Suche und Sortierung |
+| **Playlists** (nur Handy) | erstellen, umbenennen, per Finger sortieren, löschen; Warteschlange als Playlist speichern |
+| **Warteschlange** (nur Handy) | am Griff verschieben, „Als Nächstes abspielen“, „Zur Warteschlange hinzufügen“ |
+| **Sperrbildschirm** (nur Handy) | Cover, Titel, Zeitleiste und Tasten auf dem Sperrbildschirm und in der Benachrichtigung; Hintergrundwiedergabe; Kopfhörer-/Bluetooth-Tasten; Pause beim Abziehen der Kopfhörer |
 
 Nicht am Handy: DVD-Laufwerke. Neu kodiert wird am Handy höchstens in 720p, damit es flüssig bleibt; Dateien, die Android selbst kann (die allermeisten), laufen in voller Auflösung.
 
@@ -51,6 +56,8 @@ Nicht am Handy: DVD-Laufwerke. Neu kodiert wird am Handy höchstens in 720p, dam
 android/
   app/src/main/java/app/lumen/player/
     MainActivity.kt   WebView-Oberfläche, Brücke, Dateien, Mediathek, Vollbild, PiP
+    Library.kt        Musikbibliothek aus dem Android-Medienspeicher (MediaStore)
+    PlaybackService.kt Sperrbildschirm, Benachrichtigung, Kopfhörertasten, Hintergrundwiedergabe
     MediaEngine.kt    Medien-Engine wie media.js am PC: lokaler Server, Analyse, FFmpeg-Umwandlung,
                       YouTube-Zwischenserver (10-MB-Stücke) und -Zusammensetzung
   bridge.js           window.lumen für Android, Node-Ersatz für yt.js

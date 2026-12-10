@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumen Player für Android – Musik und Videos in deiner Tasche</title>
+<meta name="description" content="Kostenloser Musik- und Videoplayer für Android: Bibliothek wie Samsung Music, Playlists, Sperrbildschirm-Steuerung, jedes Format, YouTube und Downloads. Open Source.">
+<meta property="og:title" content="Lumen Player für Android">
+<meta property="og:description" content="Bibliothek, Playlists, Sperrbildschirm, jedes Format, YouTube und Downloads. Kostenlos und Open Source.">
+<meta property="og:image" content="../assets/android-bibliothek.jpg">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" href="../assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: selbstbewusst, ruhig, präzise – ein Produkt, das man sofort will
+   IDEA: der Projektionsraum – schwarze Bühne, ein Lichtkegel, die Linse des Players
+   PICTURE: das App-Fenster selbst, mit pulsierender Linse; danach echte Screenshots
+   COLOUR+TYPE: Kino-Schwarz in beiden Themes, Signalrot #ff4d2e, warmes Weiss; Inter Tight
+   LAYOUT: Bühne gross unter der Headline, Funktionsbänder, Galerie, Download, FAQ */
+:root{color-scheme:dark;--bg:#09090b;--bg2:#0f0f12;--panel:#141417;--line:#26262c;--ink:#f1efea;--mute:#9a97a1;--acc:#ff4d2e;--accInk:#1c0904;--glow:rgba(255,77,46,.18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Inter Tight","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f{fill:currentColor;stroke:none}
+.btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 22px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;border:1px solid var(--line);background:var(--panel);transition:transform .15s,border-color .15s,filter .15s}
+.btn:hover{border-color:#4a4a52;transform:translateY(-1px)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.btn.pri:hover{filter:brightness(1.07)}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance}
+.lead{color:var(--mute);font-size:18px;max-width:62ch;margin:0}
+.band{padding:clamp(64px,9vw,120px) 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+.nav{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.78);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav .wrap{display:flex;align-items:center;gap:18px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.01em;text-decoration:none;margin-right:auto}
+.logo img{width:30px;height:30px}
+.links{display:flex;gap:4px}
+.links a{text-decoration:none;color:var(--mute);font-weight:600;font-size:15px;padding:8px 12px;border-radius:10px}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.lsw{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.lsw button{height:32px;min-width:40px;border:0;border-radius:8px;background:none;color:var(--mute);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}
+.lsw button.on{background:var(--acc);color:var(--accInk)}
+.repo{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--panel);text-decoration:none;font-weight:700;font-size:14px}
+.repo:hover{border-color:#4a4a52}
+@media(max-width:900px){.links{display:none}}
+@media(max-width:520px){.repo span{display:none}.repo{width:40px;justify-content:center;padding:0}.logo span{display:none}}
+
+.hero{position:relative;padding:clamp(36px,5vw,64px) 0 0;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;left:50%;top:-30%;width:1400px;height:1100px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,77,46,.22),rgba(255,77,46,.06) 55%,transparent 75%);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#ffcfc4;border:1px solid rgba(255,77,46,.4);background:rgba(255,77,46,.1);padding:5px 14px 5px 6px;border-radius:999px;position:relative}
+.eyebrow b{background:var(--acc);color:var(--accInk);border-radius:999px;padding:1px 9px;font-size:12px}
+.hero h1{position:relative;font-size:clamp(40px,6.4vw,78px);line-height:1;letter-spacing:-.04em;margin:18px auto 16px;max-width:14ch;text-wrap:balance;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero .lead{margin:0 auto;font-size:clamp(17px,1.6vw,20px);position:relative}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 10px;position:relative}
+.meta{color:var(--mute);font-size:14px;position:relative}
+.meta span{white-space:nowrap}
+
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:44px}
+@media(max-width:900px){.feat{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 26px;position:relative;overflow:hidden}
+.card .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,77,46,.12);color:var(--acc);margin-bottom:18px}
+.card .ic .i{width:24px;height:24px}
+.card h3{margin:0 0 8px;font-size:22px;letter-spacing:-.015em}
+.card p{color:var(--mute);margin:0 0 16px}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.card li{display:flex;gap:10px;font-size:15px;line-height:1.45}
+.card li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-top:8px;flex:none}
+
+.how{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr);gap:16px;align-items:center;margin-top:40px}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.node b{display:block;font-size:18px;margin-bottom:4px}
+.node small{color:var(--mute);font-size:14px;display:block;line-height:1.45}
+.fork{display:grid;gap:12px}
+.fork .node{border-color:#3a3a42}
+.fork .node.hot{border-color:rgba(255,77,46,.6);background:linear-gradient(135deg,#2a1510,var(--panel) 70%)}
+.ar{color:var(--acc);display:grid;place-items:center}
+.ar .i{width:28px;height:28px}
+.node.out{background:#000;border-color:#2a2a30;text-align:center}
+.node.out img{width:48px;height:48px;display:block;margin:0 auto 8px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.ar{transform:rotate(90deg)}}
+
+.gal{margin-top:36px;position:relative}
+.strip{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.shot{flex:0 0 min(88%,860px);scroll-snap-align:center;margin:0;min-width:0}
+.shot img{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);background:#000}
+.shot figcaption{color:var(--mute);font-size:14px;margin-top:10px}
+.gnav{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.gnav button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.gnav button:hover{border-color:var(--acc)}
+.gnav .nx .i{transform:scaleX(-1)}
+.note{color:var(--mute);font-size:13px;margin:4px 0 0}
+
+.dlb{background:radial-gradient(ellipse at 50% 0,rgba(255,77,46,.16),transparent 60%),var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:44px 0 36px;text-align:left}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.step .n{width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-weight:800;margin-bottom:14px}
+.step b{display:block;font-size:18px;margin-bottom:6px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+.step code{font:13.5px ui-monospace,Consolas,monospace;background:#0b0b0d;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#ffcfc4}
+.dlb .cta{margin-top:0}
+
+.faq{max-width:860px;margin:36px auto 0}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:700;font-size:18px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:400;color:var(--acc);transition:transform .2s}
+.faq details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.faq p{margin:0 0 20px;color:var(--mute);max-width:70ch}
+
+footer{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;gap:20px 32px;flex-wrap:wrap;align-items:center}
+footer .logo{font-size:16px;color:var(--ink);margin-right:0}
+footer .sp{flex:1}
+footer a{color:var(--mute);text-decoration:none}footer a:hover{color:var(--ink)}
+footer .repo{color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="gh" viewBox="0 0 24 24"><path class="f" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></symbol>
+<symbol id="win" viewBox="0 0 24 24"><path class="f" d="M3 5.2 10.4 4v7.3H3zM11.4 3.9 21 2.5v8.8h-9.6zM3 12.3h7.4v7.4L3 18.6zM11.4 12.3H21v9l-9.6-1.4z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path class="f" d="M7.5 4.6c0-.8.9-1.3 1.6-.9l11 6.6c.7.4.7 1.4 0 1.8l-11 6.6c-.7.4-1.6-.1-1.6-.9z"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+<symbol id="yt" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path class="f" d="M10 9v6l5-3z"/></symbol>
+<symbol id="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="lib" viewBox="0 0 24 24"><path d="M5 4v16M9.5 4v16M14 5.5l4.5 14"/></symbol>
+<symbol id="plist" viewBox="0 0 24 24"><path d="M4 6h10M4 11h10M4 16h6"/><circle cx="17" cy="16.5" r="2.5"/><path d="M19.5 16.5V7l2-1"/></symbol>
+<symbol id="lockic" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+<symbol id="queue" viewBox="0 0 24 24"><path d="M4 6h11M4 11h11M4 16h6M15 14l5 3-5 3z"/></symbol>
+<symbol id="shuf" viewBox="0 0 24 24"><path d="M3 7h3.5c2 0 3.3 1 4.4 2.6l2.2 4.8c1 1.6 2.4 2.6 4.4 2.6H21M3 17h3.5c1.4 0 2.4-.5 3.2-1.3M14.3 8.3C15.1 7.5 16.1 7 17.5 7H21M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+<symbol id="prev" viewBox="0 0 24 24"><path class="f" d="M6 5h2.5v14H6zM19 5.5L10 12l9 6.5z"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path class="f" d="M15.5 5H18v14h-2.5zM5 5.5L14 12l-9 6.5z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path class="f" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/></symbol>
+</svg>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="../"><img src="../assets/icon.png" alt="">Lumen <span style="color:var(--mute);font-weight:600">Android</span></a>
+    <nav class="links" aria-label="Navigation"><a href="#features" data-t="nav1">Funktionen</a><a href="#screens" data-t="nav2">Screenshots</a><a href="#install" data-t="nav3">Installieren</a><a href="#faq">FAQ</a><a href="../" data-t="nav4">Für Windows</a></nav>
+    <div class="lsw" role="group" aria-label="Sprache / Language"><button data-l="de" class="on">DE</button><button data-l="en">EN</button></div>
+    <a class="repo" href="https://github.com/schmavis777-hue/Lumen-Player" target="_blank" rel="noopener"><svg class="i"><use href="#gh"/></svg><span>Repository</span></a>
+  </div>
+</header>
+
+<style>
+.ahero{position:relative;padding:clamp(36px,5vw,70px) 0 0;overflow:hidden}
+.ahero::before{content:"";position:absolute;right:-10%;top:-20%;width:1100px;height:1000px;background:radial-gradient(closest-side,rgba(255,77,46,.24),rgba(255,77,46,.05) 60%,transparent 75%);pointer-events:none}
+.ahero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:960px){.ahero .wrap{grid-template-columns:minmax(0,1fr);text-align:center}.ahero .cta{justify-content:center}}
+.ahero h1{font-size:clamp(40px,5.6vw,72px);line-height:1;letter-spacing:-.04em;margin:18px 0 16px;font-weight:800;text-wrap:balance}
+.ahero h1 em{font-style:normal;color:var(--acc)}
+.ahero .lead{font-size:clamp(17px,1.5vw,20px)}
+@media(max-width:960px){.ahero .lead{margin:0 auto}}
+.ahero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 12px}
+.ahero .meta{color:var(--mute);font-size:14px}
+.phones{position:relative;height:clamp(460px,52vw,640px);display:flex;justify-content:center;align-items:flex-end}
+.ph{position:absolute;bottom:0;width:clamp(200px,20vw,272px);aspect-ratio:392/852;border-radius:38px;background:#050506;border:1px solid #2c2c33;padding:9px;box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04) inset}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:30px;display:block;background:#111}
+.ph::before{content:"";position:absolute;top:16px;left:50%;width:58px;height:7px;border-radius:9px;background:#050506;transform:translateX(-50%);z-index:2;opacity:.8}
+.ph.c{z-index:3;width:clamp(230px,23vw,312px);left:50%;transform:translateX(-50%)}
+.ph.l{left:3%;transform:rotate(-7deg) translateY(-6%);opacity:.92}
+.ph.r{right:3%;transform:rotate(7deg) translateY(-6%);opacity:.92}
+.phones{overflow:visible;contain:layout}
+@media(max-width:620px){.ph.l,.ph.r{display:none}}
+.agrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:44px}
+@media(max-width:1000px){.agrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.agrid{grid-template-columns:minmax(0,1fr)}}
+.ac{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 22px}
+.ac .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(255,77,46,.12);color:var(--acc);margin-bottom:16px}
+.ac h3{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+.ac p{margin:0;color:var(--mute);font-size:15px;line-height:1.5}
+.ac.hot{border-color:rgba(255,77,46,.5);background:linear-gradient(150deg,#2a1510,var(--panel) 65%)}
+.pstrip{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;margin-top:36px;scrollbar-width:thin}
+.pshot{flex:0 0 clamp(220px,24vw,280px);scroll-snap-align:start;margin:0}
+.pshot .ph{position:relative;width:100%;transform:none;left:auto}
+.pshot figcaption{color:var(--mute);font-size:14px;margin-top:12px;text-align:center}
+.lock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:900px){.lock{grid-template-columns:minmax(0,1fr)}}
+.lockcard{justify-self:center;width:min(340px,100%);border-radius:28px;background:linear-gradient(170deg,#1f1a3d,#0b0b14 70%);border:1px solid #2c2c3a;padding:26px 18px 20px;color:#fff;box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.lockcard .tm{text-align:center;font-size:64px;font-weight:300;letter-spacing:-.03em;line-height:1}
+.lockcard .dt{text-align:center;color:#b9b6c8;font-size:14px;margin:6px 0 26px}
+.mn{background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:20px;padding:14px}
+.mn .top{display:flex;gap:12px;align-items:center}
+.mn .cv{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,#ff6a3d,#7b2ff7);flex:none}
+.mn b{display:block;font-size:15px}.mn small{color:#c9c6d6;font-size:13px}
+.mn .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin:14px 0 4px;position:relative}
+.mn .bar i{position:absolute;left:0;top:0;bottom:0;width:42%;background:#fff;border-radius:4px}
+.mn .tt{display:flex;justify-content:space-between;font-size:11px;color:#c9c6d6}
+.mn .ctl{display:flex;justify-content:center;gap:34px;margin-top:8px}
+.mn .ctl .i{width:26px;height:26px}
+.lockcard .cap{text-align:center;color:#8f8ca3;font-size:12px;margin-top:14px}
+.chk{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:12px}
+.chk li{display:flex;gap:12px;font-size:16px}
+.chk li::before{content:"";width:22px;height:22px;border-radius:50%;flex:none;margin-top:2px;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c0904' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/14px no-repeat}
+</style>
+<section class="ahero" id="top">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow"><b>1.6</b><span data-t="eyebrow">Neu: Bibliothek, Playlists und Sperrbildschirm</span></span>
+      <h1 data-t="h1" data-html>Deine Musik und Videos. <em>In deiner Tasche.</em></h1>
+      <p class="lead" data-t="lead">Lumen fürs Handy ist ein Musikplayer wie Samsung Music und ein Videoplayer, der praktisch jedes Format abspielt – mit YouTube, Downloads, Equalizer und Steuerung auf dem Sperrbildschirm. Kostenlos, ohne Werbung, ohne Konto.</p>
+      <div class="cta">
+        <a class="btn pri" href="https://github.com/schmavis777-hue/Lumen-Player/releases/latest/download/Lumen-Player-arm64-v8a.apk"><svg class="i"><use href="#dl"/></svg><span data-t="ctaApk">APK herunterladen</span></a>
+        <a class="btn" href="#install"><svg class="i"><use href="#phone"/></svg><span data-t="ctaHow">So installierst du sie</span></a>
+        <a class="btn" href="https://github.com/schmavis777-hue/Lumen-Player" target="_blank" rel="noopener"><svg class="i"><use href="#gh"/></svg><span data-t="ctaGh">Quellcode</span></a>
+      </div>
+      <p class="meta"><span data-t="meta1">Android 10 oder neuer</span> · <span data-t="meta2">ca. 40 MB</span> · <span data-t="meta3">MIT-Lizenz</span></p>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="ph l"><img src="../assets/android-album.jpg" alt=""></div>
+      <div class="ph c"><img src="../assets/android-bibliothek.jpg" alt=""></div>
+      <div class="ph r"><img src="../assets/android-player.jpg" alt=""></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <h2 data-t="fH">Alles, was ein Musik- und Videoplayer am Handy können muss</h2>
+    <p class="lead" data-t="fL">Dieselbe Lumen-Oberfläche wie am PC – dazu alles, was man am Handy braucht.</p>
+    <div class="agrid">
+      <article class="ac hot"><div class="ic"><svg class="i"><use href="#lib"/></svg></div><h3 data-t="f1h">Bibliothek</h3><p data-t="f1p">Alle Musik auf dem Handy nach Titeln, Alben, Interpreten und Ordnern – mit Covern, Suche und Sortierung, wie bei Samsung Music.</p></article>
+      <article class="ac hot"><div class="ic"><svg class="i"><use href="#plist"/></svg></div><h3 data-t="f2h">Playlists</h3><p data-t="f2p">Eigene Playlists erstellen, umbenennen und per Finger sortieren. Die Warteschlange lässt sich mit einem Tipp als Playlist speichern.</p></article>
+      <article class="ac hot"><div class="ic"><svg class="i"><use href="#lockic"/></svg></div><h3 data-t="f3h">Sperrbildschirm</h3><p data-t="f3p">Cover, Titel und Steuerung auf dem Sperrbildschirm und in der Benachrichtigung. Musik läuft im Hintergrund weiter, Kopfhörer- und Bluetooth-Tasten funktionieren.</p></article>
+      <article class="ac hot"><div class="ic"><svg class="i"><use href="#queue"/></svg></div><h3 data-t="f4h">Warteschlange wie bei Spotify</h3><p data-t="f4p">„Als Nächstes abspielen“, „Zur Warteschlange hinzufügen“ aus jedem Album – und die Reihenfolge einfach am Griff verschieben.</p></article>
+      <article class="ac"><div class="ic"><svg class="i"><use href="#shuf"/></svg></div><h3 data-t="f5h">Shuffle & Wiederholen</h3><p data-t="f5p">Echte Zufallswiedergabe: Jeder Titel kommt einmal dran, „Zurück“ springt zum vorherigen Zufallstitel.</p></article>
+      <article class="ac"><div class="ic"><svg class="i"><use href="#film"/></svg></div><h3 data-t="f6h">Jedes Format</h3><p data-t="f6p">MKV, AVI, WMV, HEVC, AC-3, DTS, FLAC, WMA … Was Android nicht selbst kann, wandelt das eingebaute FFmpeg live um.</p></article>
+      <article class="ac"><div class="ic"><svg class="i"><use href="#yt"/></svg></div><h3 data-t="f7h">YouTube & Downloads</h3><p data-t="f7p">YouTube suchen, Kanäle und Playlists erkunden, als Video oder MP3 herunterladen – direkt in Filme und Musik.</p></article>
+      <article class="ac"><div class="ic"><svg class="i"><use href="#star"/></svg></div><h3 data-t="f8h">Als Standard-App</h3><p data-t="f8p">Lumen öffnet Videos und Musik aus jeder App: einmal „Lumen Player“ und „Immer“ wählen. Dazu Equalizer, Bild-im-Bild und Vollbild.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="band how">
+  <div class="wrap lock">
+    <div>
+      <h2 data-t="lH">Steuerung auf dem Sperrbildschirm</h2>
+      <p class="lead" data-t="lL">Wie bei Samsung Music: Handy sperren, und die Musik läuft weiter. Titel, Cover und Zeitleiste erscheinen auf dem Sperrbildschirm und in der Benachrichtigung.</p>
+      <ul class="chk">
+        <li data-t="l1">Abspielen, Pause, Weiter, Zurück und Spulen</li>
+        <li data-t="l2">Tasten an Kopfhörern, Bluetooth-Boxen und im Auto</li>
+        <li data-t="l3">Pausiert, wenn du die Kopfhörer abziehst</li>
+        <li data-t="l4">Videos laufen im Bild-im-Bild-Fenster weiter</li>
+      </ul>
+    </div>
+    <div class="lockcard" aria-hidden="true">
+      <div class="tm">9:41</div><div class="dt" data-t="lDate">Mittwoch, 10. Dezember</div>
+      <div class="mn"><div class="top"><span class="cv"></span><span><b>Sommerwind</b><small>Aurora Lane · Sommer</small></span></div>
+        <div class="bar"><i></i></div><div class="tt"><span>1:24</span><span>3:18</span></div>
+        <div class="ctl"><svg class="i"><use href="#prev"/></svg><svg class="i"><use href="#pause"/></svg><svg class="i"><use href="#next"/></svg></div></div>
+      <div class="cap" data-t="lCap">Darstellung vereinfacht – das genaue Aussehen hängt von deinem Handy ab.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="screens">
+  <div class="wrap">
+    <h2 data-t="sH">So sieht Lumen am Handy aus</h2>
+    <p class="lead" data-t="sL">Bibliothek, Alben, Playlists und Player – hell oder dunkel, Deutsch oder Englisch.</p>
+    <div class="pstrip" tabindex="0" aria-label="Screenshots">
+      <figure class="pshot"><div class="ph"><img src="../assets/android-bibliothek.jpg" alt="Bibliothek mit allen Titeln und Covern"></div><figcaption data-t="s1">Bibliothek mit allen Titeln</figcaption></figure>
+      <figure class="pshot"><div class="ph"><img src="../assets/android-album.jpg" alt="Albumseite mit Abspielen und Zufällig"></div><figcaption data-t="s2">Album mit Mini-Player</figcaption></figure>
+      <figure class="pshot"><div class="ph"><img src="../assets/android-playlist.jpg" alt="Playlist mit Menü: Als Nächstes abspielen, Zur Warteschlange hinzufügen"></div><figcaption data-t="s3">Playlist mit Menü wie bei Spotify</figcaption></figure>
+      <figure class="pshot"><div class="ph"><img src="../assets/android-player.jpg" alt="Player mit Warteschlange zum Verschieben"></div><figcaption data-t="s4">Player und Warteschlange zum Verschieben</figcaption></figure>
+    </div>
+    <p class="note" data-t="sN">Screenshots mit Testmusik.</p>
+  </div>
+</section>
+
+<section class="band dlb" id="install">
+  <div class="wrap">
+    <h2 data-t="iH">In einer Minute installiert</h2>
+    <p class="lead" style="margin:0 auto" data-t="iL">Lumen gibt es nicht im Play Store, sondern direkt als APK von GitHub. So geht’s:</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><b data-t="i1">APK herunterladen</b><p data-t="i1p">Am Handy auf „APK herunterladen“ tippen. Die Datei heisst <code>Lumen-Player-arm64-v8a.apk</code> und passt auf fast alle Handys ab 2017.</p></div>
+      <div class="step"><div class="n">2</div><b data-t="i2">Installieren erlauben</b><p data-t="i2p">Die Datei antippen. Fragt Android nach „Unbekannte Apps installieren“, für deinen Browser oder Dateimanager einmal erlauben, dann „Installieren“.</p></div>
+      <div class="step"><div class="n">3</div><b data-t="i3">Öffnen und loslegen</b><p data-t="i3p">In Lumen auf „Bibliothek“ tippen und den Zugriff auf Musik erlauben. Als Standard-Player: eine Datei öffnen, „Lumen Player“ und „Immer“ wählen.</p></div>
+    </div>
+    <div class="cta">
+      <a class="btn pri" href="https://github.com/schmavis777-hue/Lumen-Player/releases/latest/download/Lumen-Player-arm64-v8a.apk"><svg class="i"><use href="#dl"/></svg><span data-t="ctaApk">APK herunterladen</span></a>
+      <a class="btn" href="https://github.com/schmavis777-hue/Lumen-Player/releases/latest" target="_blank" rel="noopener"><svg class="i"><use href="#gh"/></svg><span data-t="ctaAll">Alle Versionen</span></a>
+    </div>
+    <p class="note" style="margin-top:14px" data-t="iN">Sehr altes Handy (32 Bit)? Dann <code>Lumen-Player-armeabi-v7a.apk</code> unter „Alle Versionen“ nehmen. Selbst bauen: <code>build-apk.bat</code> im Repository doppelklicken.</p>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <h2 style="text-align:center" data-t="qH">Häufige Fragen</h2>
+    <div class="faq">
+      <details><summary data-t="q1">Ist die APK sicher? Warum nicht im Play Store?</summary><p data-t="a1">Lumen ist Open Source: Der komplette Code liegt auf GitHub, und die APK wird dort automatisch aus diesem Code gebaut. Im Play Store ist Lumen nicht, weil es YouTube-Downloads enthält. Lade die APK nur von der offiziellen GitHub-Seite.</p></details>
+      <details><summary data-t="q2">Welche Handys werden unterstützt?</summary><p data-t="a2">Alle Android-Handys ab Android 10. Für fast alle Geräte ab etwa 2017 ist die arm64-Version richtig.</p></details>
+      <details><summary data-t="q3">Läuft die Musik weiter, wenn das Handy gesperrt ist?</summary><p data-t="a3">Ja. Lumen läuft im Hintergrund weiter und zeigt die Steuerung auf dem Sperrbildschirm und in der Benachrichtigung. Mit dem ✕ in der Benachrichtigung beendest du die Wiedergabe.</p></details>
+      <details><summary data-t="q4">Wo landen meine YouTube-Downloads?</summary><p data-t="a4">Videos in „Movies/Lumen Player“, Musik in „Music/Lumen Player“ – sortiert nach Kanal. Sie erscheinen auch in der Galerie, in deiner Musik-App und in Lumens Bibliothek.</p></details>
+      <details><summary data-t="q5">Wie bekomme ich Updates?</summary><p data-t="a5">Neue APK herunterladen und einfach über die alte installieren. Deine Playlists und Einstellungen bleiben erhalten.</p></details>
+      <details><summary data-t="q6">Kostet Lumen etwas?</summary><p data-t="a6">Nein. Lumen ist kostenlos, ohne Werbung, ohne Konto und Open Source unter der MIT-Lizenz.</p></details>
+      <details><summary data-t="q7">Darf ich YouTube-Videos herunterladen?</summary><p data-t="a7">Lade nur herunter, was du darfst: eigene Videos, frei lizenzierte Inhalte oder solche mit Erlaubnis der Urheber. Beachte die Nutzungsbedingungen von YouTube.</p></details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="../"><img src="../assets/icon.png" alt="">Lumen Player</a>
+    <span data-t="foot">Open Source unter MIT-Lizenz. Enthält FFmpeg (GPL) und yt-dlp (Unlicense).</span>
+    <span class="sp"></span>
+    <a href="../" data-t="fWin">Lumen für Windows</a>
+    <a class="repo" href="https://github.com/schmavis777-hue/Lumen-Player" target="_blank" rel="noopener"><svg class="i"><use href="#gh"/></svg><span>Repository</span></a>
+    <a href="https://github.com/schmavis777-hue/Lumen-Player/releases" target="_blank" rel="noopener">Releases</a>
+    <a href="https://github.com/schmavis777-hue/Lumen-Player/issues" target="_blank" rel="noopener" data-t="issues">Fehler melden</a>
+  </div>
+</footer>
+
+<script>
+{
+const T={
+de:{title:'Lumen Player für Android – Musik und Videos in deiner Tasche',desc:'Kostenloser Musik- und Videoplayer für Android: Bibliothek wie Samsung Music, Playlists, Sperrbildschirm-Steuerung, jedes Format, YouTube und Downloads. Open Source.'},
+en:{title:'Lumen Player for Android – your music and videos in your pocket',desc:'Free music and video player for Android: a library like Samsung Music, playlists, lock-screen controls, every format, YouTube and downloads. Open source.',
+nav1:'Features',nav2:'Screenshots',nav3:'Install',nav4:'For Windows',eyebrow:'New: library, playlists and lock screen',
+h1:'Your music and videos. <em>In your pocket.</em>',
+lead:'Lumen for your phone is a music player like Samsung Music and a video player that plays practically any format – with YouTube, downloads, an equalizer and lock-screen controls. Free, no ads, no account.',
+ctaApk:'Download APK',ctaHow:'How to install',ctaGh:'Source code',meta1:'Android 10 or later',meta2:'about 40 MB',meta3:'MIT license',
+fH:'Everything a music and video player on your phone should do',fL:'The same Lumen interface as on the PC – plus everything you need on a phone.',
+f1h:'Library',f1p:'All the music on your phone by songs, albums, artists and folders – with covers, search and sorting, like Samsung Music.',
+f2h:'Playlists',f2p:'Create your own playlists, rename them and sort them with your finger. Save the queue as a playlist with one tap.',
+f3h:'Lock screen',f3p:'Cover, title and controls on the lock screen and in the notification. Music keeps playing in the background; headphone and Bluetooth buttons work.',
+f4h:'A queue like Spotify',f4p:'“Play next” and “Add to queue” from any album – and reorder it simply by dragging the handle.',
+f5h:'Shuffle & repeat',f5p:'Real shuffle: every song plays once, and “Previous” goes back to the previous shuffled song.',
+f6h:'Every format',f6p:'MKV, AVI, WMV, HEVC, AC-3, DTS, FLAC, WMA … Whatever Android can’t play itself, the built-in FFmpeg converts live.',
+f7h:'YouTube & downloads',f7p:'Search YouTube, explore channels and playlists, download as video or MP3 – straight into Movies and Music.',
+f8h:'As your default app',f8p:'Lumen opens videos and music from any app: just pick “Lumen Player” and “Always” once. Plus equalizer, picture-in-picture and full screen.',
+lH:'Controls on the lock screen',lL:'Just like Samsung Music: lock your phone and the music keeps playing. Title, cover and timeline show up on the lock screen and in the notification.',
+l1:'Play, pause, next, previous and seeking',l2:'Buttons on headphones, Bluetooth speakers and in the car',l3:'Pauses when you unplug your headphones',l4:'Videos keep playing in a picture-in-picture window',
+lDate:'Wednesday, 10 December',lCap:'Simplified illustration – the exact look depends on your phone.',
+sH:'What Lumen looks like on your phone',sL:'Library, albums, playlists and player – light or dark, German or English.',
+s1:'Library with all songs',s2:'Album with mini player',s3:'Playlist with a Spotify-style menu',s4:'Player with a reorderable queue',sN:'Screenshots with test music.',
+iH:'Installed in a minute',iL:'Lumen isn’t on the Play Store – you get the APK directly from GitHub. Here’s how:',
+i1:'Download the APK',i1p:'Tap “Download APK” on your phone. The file is called <code>Lumen-Player-arm64-v8a.apk</code> and fits almost every phone from 2017 on.',
+i2:'Allow installation',i2p:'Tap the file. If Android asks about “Install unknown apps”, allow it once for your browser or file manager, then tap “Install”.',
+i3:'Open and enjoy',i3p:'In Lumen, tap “Library” and allow access to your music. To make it your default player: open a file, pick “Lumen Player” and “Always”.',
+ctaAll:'All versions',iN:'Very old phone (32-bit)? Take <code>Lumen-Player-armeabi-v7a.apk</code> from “All versions”. Build it yourself: double-click <code>build-apk.bat</code> in the repository.',
+qH:'Frequently asked questions',
+q1:'Is the APK safe? Why isn’t it on the Play Store?',a1:'Lumen is open source: the full code is on GitHub, and the APK is built there automatically from that code. It isn’t on the Play Store because it includes YouTube downloads. Only download the APK from the official GitHub page.',
+q2:'Which phones are supported?',a2:'Every Android phone running Android 10 or later. The arm64 version is right for almost all devices from about 2017 on.',
+q3:'Does music keep playing when the phone is locked?',a3:'Yes. Lumen keeps playing in the background and shows the controls on the lock screen and in the notification. Tap the ✕ in the notification to stop.',
+q4:'Where do my YouTube downloads go?',a4:'Videos go to “Movies/Lumen Player”, music to “Music/Lumen Player” – sorted by channel. They also show up in your gallery, your music app and Lumen’s library.',
+q5:'How do I get updates?',a5:'Download the new APK and install it over the old one. Your playlists and settings are kept.',
+q6:'Does Lumen cost anything?',a6:'No. Lumen is free, without ads or an account, and open source under the MIT license.',
+q7:'Am I allowed to download YouTube videos?',a7:'Only download what you’re allowed to: your own videos, freely licensed content or content you have the creator’s permission for. Respect YouTube’s terms of service.',
+foot:'Open source under the MIT license. Includes FFmpeg (GPL) and yt-dlp (Unlicense).',fWin:'Lumen for Windows',issues:'Report a bug'}
+};
+const ALT_EN={'Sprache / Language':'Language / Sprache'};
+const orig=new Map();document.querySelectorAll('[data-t]').forEach(el=>orig.set(el,el.innerHTML));
+const ariaOrig=new Map();document.querySelectorAll('[aria-label]').forEach(el=>ariaOrig.set(el,el.getAttribute('aria-label')));
+function setLang(l){
+  l=l==='en'?'en':'de';document.documentElement.lang=l;
+  try{localStorage.setItem('lumen-site-lang',l)}catch(e){}
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=l==='en'?T.en[el.dataset.t]:null;el.innerHTML=v!=null?v:orig.get(el)});
+  ariaOrig.forEach((v,el)=>el.setAttribute('aria-label',l==='en'&&ALT_EN[v]?ALT_EN[v]:v));
+  document.title=T[l].title;document.querySelector('meta[name=description]').setAttribute('content',T[l].desc);
+  document.querySelectorAll('.lsw button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+}
+document.querySelector('.lsw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)});
+let start='de';try{const q=new URLSearchParams(location.search).get('lang');start=q||localStorage.getItem('lumen-site-lang')||((navigator.language||'de').toLowerCase().startsWith('de')?'de':'en')}catch(e){}
+setLang(start);
+}
+</script>
+</body>
+</html>

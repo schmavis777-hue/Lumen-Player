@@ -1,4 +1,4 @@
-LUMEN PLAYER 1.5 - Mediaplayer + YouTube + Downloader
+LUMEN PLAYER 1.6 - Mediaplayer + YouTube + Downloader
 =====================================================
 
 SO BAUST DU DAS PROGRAMM (Windows, einmalig ca. 5-10 Minuten)
@@ -24,6 +24,9 @@ HANDY (ANDROID)
 ---------------
 Lumen gibt es auch als Android-App (Android 10+), mit derselben Oberflaeche
 und derselben Wiedergabe wie am PC (Equalizer, Bildregler, FFmpeg).
+Nur am Handy: Bibliothek mit Alben und Interpreten, eigene Playlists,
+Warteschlange zum Verschieben, Steuerung auf dem Sperrbildschirm und
+Lumen als Standard-App fuer Videos und Musik.
 APK am PC bauen (am einfachsten):
   Doppelklick auf build-apk.bat. Beim ersten Mal laedt es Java, die
   Android-Werkzeuge und Gradle (ca. 1 GB, 10-20 Minuten). Danach liegt die
